@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+{% block title %}Candidate Profile{% endblock %}
+{% block page_title %}Candidate Intelligence Profile{% endblock %}
+
+{% block content %}
+<div class="mb-16 flex-between">
+  <a href="{{ url_for('page_candidates') }}" class="btn btn-secondary btn-sm">← Back to Rankings</a>
+  <div class="flex-gap">
+    <a href="/api/candidates/{{ candidate_id }}/download" class="btn btn-secondary btn-sm">Download Resume</a>
+    <button type="button" id="btnDeleteCandidate" class="btn btn-danger btn-sm">Delete Candidate</button>
+  </div>
+</div>
+
+<div id="profileContainer">
+  <div class="card"><div class="card-body empty-state">Loading candidate profile…</div></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const { api, esc, initials, scoreRingHTML, statusBadgeHTML, formatDateTime, formatBytes, toast, STATUS_LABELS } = window.TalentRank;
+  const candidateId = {{ candidate_id | tojson }};
+  const container = document.getElementById("profileContainer");
+  let allJobs = [];
+
+  async function loadAll() {
+    try {
+      const [detail, jobsRes] = await Promise.all([
+        api(`/api/candidates/${candidateId}`),
+        api("/api/jobs"),
+      ]);
+      allJobs = jobsRes.jobs || [];
+      render(detail.candidate, detail.job, detail.events || []);
+    } catch (err) {
+      container.innerHTML = `<div class="card"><div class="card-body empty-state">${esc(err.message)}</div></div>`;
+    }
+  }
+
+  function render(c, job, events) {
+    const bd = c.score_breakdown || {};
+    const stages = ["new", "screening", "shortlisted", "interview", "offered", "rejected"];
+    const stars = [1, 2, 3, 4, 5].map((n) =>
+      `<button type="button" class="star-btn ${Number(c.rating) >= n ? "filled" : ""}" data-rating="${n}" aria-label="Rate ${n}">★</button>`
+    ).join("");
+
+    const jobOptions = allJobs.map((j) =>
+      `<option value="${esc(j.job_id)}" ${j.job_id === c.job_id ? "selected" : ""}>${esc(j.title)}</option>`
+    ).join("");
+
+    container.innerHTML = `
+      <div class="card mb-16">
+        <div class="card-body flex-between" style="flex-wrap:wrap;gap:20px;">
+          <div class="flex-gap" style="gap:16px;">
+            <div class="cand-avatar" style="width:62px;height:62px;font-size:21px;">${esc(initials(c.full_name))}</div>
+            <div>
+              <h2 style="margin:0;font-size:22px;">${esc(c.full_name)}</h2>
+              <div class="text-muted">${esc(c.current_title)} • ${esc(c.location)}</div>
+              <div class="flex-gap mt-12" style="font-size:12.5px;color:#475569;">
+                <span>✉ ${esc(c.email)}</span>
+                <span>☎ ${esc(c.phone)}</span>
+                <span>🎓 ${esc(c.education)}</span>
+                <span>⏱ ${Number(c.years_experience)} yrs exp</span>
+              </div>
+            </div>
+          </div>
+          <div class="flex-gap" style="gap:16px;">
+            <div style="text-align:right">
+              <div class="text-muted" style="font-size:12px;">AI Match for ${esc(c.job_title)}</div>
+              <div style="font-weight:700;margin:3px 0;">${esc(c.fit_label)} ${statusBadgeHTML(c.status)}</div>
+              <div class="stars" id="starRating">${stars}</div>
+            </div>
+            ${scoreRingHTML(c.overall_score, true)}
+          </div>
+        </div>
+        <div class="card-body" style="border-top:1px solid var(--border);background:#f8fafc;">
+          <div class="flex-between" style="flex-wrap:wrap;gap:12px;">
+            <div>
+              <div class="form-label" style="margin-bottom:6px;">Pipeline Stage (triggers SNS alert on key changes)</div>
+              <div class="stepper" id="stageStepper">
+                ${stages.map((st) => `<button type="button" class="step-btn ${st} ${c.status === st ? "active" : ""}" data-status="${st}">${esc(STATUS_LABELS[st])}</button>`).join("")}
+              </div>
+            </div>
+            <div class="flex-gap">
+              <select id="rescoreJobSelect" class="form-control" style="width:auto;min-width:210px;">${jobOptions}</select>
+              <button type="button" id="btnSimulateScore" class="btn btn-secondary btn-sm">Preview Fit</button>
+              <button type="button" id="btnReassignScore" class="btn btn-primary btn-sm">Reassign &amp; Re-score</button>
+            </div>
+          </div>
+          <div id="rescorePreview" class="mt-12" style="font-size:13px;"></div>
+        </div>
+      </div>
+
+      <div class="grid-main-side">
+        <div>
+          <div class="card mb-16">
+            <div class="card-header"><h3 class="card-title">Explainable AI Score Breakdown</h3></div>
+            <div class="card-body">
+              <p style="margin-top:0;color:var(--text-secondary);">${esc(c.summary)}</p>
+              <div class="bar-chart">
+                <div class="bar-row"><span>Skills Fit</span><div class="bar-track"><div class="bar-fill emerald" style="width:${bd.skills || 0}%"></div></div><strong>${bd.skills || 0}%</strong></div>
+                <div class="bar-row"><span>Experience</span><div class="bar-track"><div class="bar-fill" style="width:${bd.experience || 0}%"></div></div><strong>${bd.experience || 0}%</strong></div>
+                <div class="bar-row"><span>Education</span><div class="bar-track"><div class="bar-fill" style="width:${bd.education || 0}%"></div></div><strong>${bd.education || 0}%</strong></div>
+                <div class="bar-row"><span>JD Relevance</span><div class="bar-track"><div class="bar-fill amber" style="width:${bd.relevance || 0}%"></div></div><strong>${bd.relevance || 0}%</strong></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-16">
+            <div class="card-header"><h3 class="card-title">Skills Matrix</h3></div>
+            <div class="card-body">
+              <div class="form-label">Matched Required Skills (${(c.matched_skills || []).length})</div>
+              <div class="mb-16">${(c.matched_skills || []).map((s) => `<span class="skill-chip matched">✓ ${esc(s)}</span>`).join("") || "<span class='cand-sub'>None matched</span>"}</div>
+              <div class="form-label">Bonus Preferred Skills (${(c.preferred_matched || []).length})</div>
+              <div class="mb-16">${(c.preferred_matched || []).map((s) => `<span class="skill-chip preferred">★ ${esc(s)}</span>`).join("") || "<span class='cand-sub'>None matched</span>"}</div>
+              <div class="form-label">Missing Required Skills (${(c.missing_skills || []).length})</div>
+              <div class="mb-16">${(c.missing_skills || []).map((s) => `<span class="skill-chip missing">− ${esc(s)}</span>`).join("") || "<span class='cand-sub'>No missing required skills!</span>"}</div>
+              <div class="form-label">All Extracted Skills (${(c.skills || []).length})</div>
+              <div>${(c.skills || []).map((s) => `<span class="skill-chip">${esc(s)}</span>`).join("") || "—"}</div>
+            </div>
+          </div>
+
+          <div class="card mb-16">
+            <div class="card-header"><h3 class="card-title">Strengths, Gaps &amp; Interview Prompts</h3></div>
+            <div class="card-body">
+              <div class="form-label">Strengths</div>
+              <ul style="margin:4px 0 14px;padding-left:18px;">${(c.strengths || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+              <div class="form-label">Potential Gaps</div>
+              <ul style="margin:4px 0 14px;padding-left:18px;">${(c.gaps || []).map((s) => `<li>${esc(s)}</li>`).join("")}</ul>
+              <div class="form-label">AI-Suggested Interview Questions</div>
+              <ol style="margin:4px 0 0;padding-left:18px;">${(c.interview_questions || []).map((q) => `<li style="margin-bottom:6px">${esc(q)}</li>`).join("")}</ol>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Parsed Resume Excerpt</h3>
+                <p class="card-subtitle">${esc(c.file_name)} • ${esc((c.file_type || "txt").toUpperCase())} • ${formatBytes(c.file_size)}</p>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="resume-preview-box">${esc(c.raw_text_excerpt || "No text preview stored.")}</div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card mb-16">
+            <div class="card-header"><h3 class="card-title">Recruiter Notes</h3></div>
+            <div class="card-body">
+              <form id="noteForm" class="mb-16">
+                <textarea id="noteText" class="form-control" placeholder="Add screening feedback or hiring manager notes…" required></textarea>
+                <button type="submit" class="btn btn-primary btn-sm mt-12">Save Note</button>
+              </form>
+              <div class="timeline">
+                ${(c.recruiter_notes || []).map((n) => `
+                  <div class="timeline-item">
+                    <div class="timeline-dot"></div>
+                    <div class="timeline-body">
+                      <div class="timeline-text">${esc(n.text)}</div>
+                      <div class="timeline-meta">${esc(n.author)} • ${formatDateTime(n.created_at)}</div>
+                    </div>
+                  </div>`).join("") || `<div class="cand-sub">No notes yet.</div>`}
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header"><h3 class="card-title">Centralized Candidate History</h3></div>
+            <div class="card-body">
+              <div class="timeline">
+                ${events.map((e) => `
+                  <div class="timeline-item">
+                    <div class="timeline-dot" style="background:#0ea5e9;box-shadow:0 0 0 4px #e0f2fe;"></div>
+                    <div class="timeline-body">
+                      <div class="timeline-text">${esc(e.details)}</div>
+                      <div class="timeline-meta">${esc(e.actor)} • ${formatDateTime(e.created_at)}</div>
+                    </div>
+                  </div>`).join("") || `<div class="cand-sub">No audit history yet.</div>`}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>`;
+
+    document.querySelectorAll("#stageStepper .step-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        try {
+          await api(`/api/candidates/${candidateId}`, { method: "PUT", body: { status: btn.dataset.status } });
+          toast(`Stage updated to ${STATUS_LABELS[btn.dataset.status]}.`, "success");
+          loadAll();
+        } catch (err) { toast(err.message, "error"); }
+      });
+    });
+
+    document.querySelectorAll("#starRating .star-btn").forEach((btn) => {
+      btn.addEventListener("click", async () => {
+        try {
+          await api(`/api/candidates/${candidateId}`, { method: "PUT", body: { rating: Number(btn.dataset.rating) } });
+          toast("Rating saved.", "success");
+          loadAll();
+        } catch (err) { toast(err.message, "error"); }
+      });
+    });
+
+    document.getElementById("noteForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const text = document.getElementById("noteText").value.trim();
+      if (!text) return;
+      try {
+        await api(`/api/candidates/${candidateId}/notes`, { method: "POST", body: { text } });
+        toast("Note added.", "success");
+        loadAll();
+      } catch (err) { toast(err.message, "error"); }
+    });
+
+    document.getElementById("btnSimulateScore").addEventListener("click", async () => {
+      const targetJobId = document.getElementById("rescoreJobSelect").value;
+      try {
+        const res = await api(`/api/candidates/${candidateId}/rescore`, { method: "POST", body: { job_id: targetJobId, reassign: false } });
+        const preview = res.preview || res.candidate;
+        document.getElementById("rescorePreview").innerHTML = `<strong>${esc(res.job.title)}:</strong> ${preview.overall_score}% match (${esc(preview.fit_label)}) — Matched: ${esc((preview.matched_skills || []).join(", ") || "None")}`;
+      } catch (err) { toast(err.message, "error"); }
+    });
+
+    document.getElementById("btnReassignScore").addEventListener("click", async () => {
+      const targetJobId = document.getElementById("rescoreJobSelect").value;
+      try {
+        const res = await api(`/api/candidates/${candidateId}/rescore`, { method: "POST", body: { job_id: targetJobId, reassign: true } });
+        toast(res.message, "success");
+        loadAll();
+      } catch (err) { toast(err.message, "error"); }
+    });
+  }
+
+  document.getElementById("btnDeleteCandidate").addEventListener("click", async () => {
+    if (!confirm("Permanently delete this candidate profile and resume?")) return;
+    try {
+      await api(`/api/candidates/${candidateId}`, { method: "DELETE" });
+      toast("Candidate deleted.", "success");
+      window.location.href = "/candidates";
+    } catch (err) { toast(err.message, "error"); }
+  });
+
+  await loadAll();
+});
+</script>
+{% endblock %}

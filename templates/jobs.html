@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% block title %}Job Requisitions{% endblock %}
+{% block page_title %}Job Requisitions &amp; Scoring Criteria{% endblock %}
+
+{% block content %}
+<div class="flex-between mb-16">
+  <div class="text-muted">Manage open roles, required skills, SNS alert thresholds, and custom AI ranking weights.</div>
+  <button type="button" id="btnNewJob" class="btn btn-primary">+ Create Job Requisition</button>
+</div>
+
+<div class="grid-2" id="jobsGrid">
+  <div class="card"><div class="card-body empty-state">Loading job requisitions…</div></div>
+</div>
+
+<!-- Create / Edit Job Modal -->
+<div class="modal-backdrop" id="jobModal">
+  <div class="modal">
+    <div class="modal-header">
+      <h3 id="jobModalTitle">Create Job Requisition</h3>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="TalentRank.closeModal('jobModal')">✕</button>
+    </div>
+    <form id="jobForm">
+      <div class="modal-body">
+        <input type="hidden" id="jobIdField" />
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="jobTitle">Job Title *</label>
+            <input type="text" id="jobTitle" class="form-control" required placeholder="e.g. Cloud Security Architect" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="jobDept">Department</label>
+            <input type="text" id="jobDept" class="form-control" value="Engineering" />
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="jobLocation">Location</label>
+            <input type="text" id="jobLocation" class="form-control" value="Remote" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="jobStatus">Status</label>
+            <select id="jobStatus" class="form-control">
+              <option value="open">Open</option>
+              <option value="paused">Paused</option>
+              <option value="closed">Closed</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="jobMinExp">Min Experience (Years)</label>
+            <input type="number" id="jobMinExp" class="form-control" min="0" step="0.5" value="3" />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="jobEdu">Min Education</label>
+            <select id="jobEdu" class="form-control">
+              <option value="high school">High School</option>
+              <option value="associate">Associate's Degree</option>
+              <option value="bachelor" selected>Bachelor's Degree</option>
+              <option value="master">Master's Degree</option>
+              <option value="phd">Ph.D. / Doctorate</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="jobReqSkills">Required Skills (comma-separated) *</label>
+          <input type="text" id="jobReqSkills" class="form-control" required placeholder="AWS, Python, DynamoDB, Docker" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="jobPrefSkills">Preferred Skills (comma-separated)</label>
+          <input type="text" id="jobPrefSkills" class="form-control" placeholder="Terraform, Amazon SNS, CI/CD" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="jobDesc">Job Description</label>
+          <textarea id="jobDesc" class="form-control" placeholder="Summarize responsibilities and desired impact…"></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label" for="jobThreshold">SNS High-Match Alert Threshold (%)</label>
+            <input type="number" id="jobThreshold" class="form-control" min="40" max="99" value="80" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">AI Weights (Skills / Exp / Edu / Relevance)</label>
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px;">
+              <input type="number" id="wSkills" class="form-control" value="45" title="Skills weight" />
+              <input type="number" id="wExp" class="form-control" value="25" title="Experience weight" />
+              <input type="number" id="wEdu" class="form-control" value="10" title="Education weight" />
+              <input type="number" id="wRel" class="form-control" value="20" title="Relevance weight" />
+            </div>
+            <div class="form-hint">Auto-normalized to 100% on save.</div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="TalentRank.closeModal('jobModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Requisition</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const { api, esc, toast, openModal, closeModal } = window.TalentRank;
+  const grid = document.getElementById("jobsGrid");
+  let jobsCache = [];
+
+  async function loadJobs() {
+    try {
+      const data = await api("/api/jobs");
+      jobsCache = data.jobs || [];
+      if (!jobsCache.length) {
+        grid.innerHTML = `<div class="card"><div class="card-body empty-state">No job requisitions created yet.</div></div>`;
+        return;
+      }
+      grid.innerHTML = jobsCache.map((j) => {
+        const w = j.weights || {};
+        return `<div class="card">
+          <div class="card-header">
+            <div>
+              <h3 class="card-title">${esc(j.title)}</h3>
+              <p class="card-subtitle">${esc(j.department)} • ${esc(j.location)} • ${esc(j.employment_type)}</p>
+            </div>
+            <span class="badge badge-${esc(j.status)}">${esc(j.status.toUpperCase())}</span>
+          </div>
+          <div class="card-body">
+            <p style="margin-top:0;color:var(--text-secondary);font-size:13.5px;">${esc(j.description || "No description provided.")}</p>
+            <div class="form-row" style="margin-bottom:12px;">
+              <div><span class="text-muted">Candidates:</span> <strong>${j.candidate_count}</strong></div>
+              <div><span class="text-muted">Avg Match:</span> <strong>${Number(j.avg_score || 0).toFixed(1)}%</strong></div>
+              <div><span class="text-muted">Min Exp:</span> <strong>${Number(j.min_experience || 0)} yrs</strong></div>
+              <div><span class="text-muted">Alert ≥:</span> <strong>${j.alert_threshold || 80}%</strong></div>
+            </div>
+            <div class="mb-16">
+              <div class="form-label">Required Skills</div>
+              ${(j.required_skills || []).map((s) => `<span class="skill-chip matched">${esc(s)}</span>`).join("")}
+            </div>
+            <div class="cand-sub mb-16">Weights: Skills ${w.skills || 45}% • Exp ${w.experience || 25}% • Edu ${w.education || 10}% • JD ${w.relevance || 20}%</div>
+            <div class="flex-gap">
+              <a href="/candidates?job_id=${esc(j.job_id)}" class="btn btn-secondary btn-sm">View Rankings (${j.candidate_count})</a>
+              <button type="button" class="btn btn-secondary btn-sm btn-rerank" data-id="${esc(j.job_id)}">Re-rank All</button>
+              <button type="button" class="btn btn-ghost btn-sm btn-edit" data-id="${esc(j.job_id)}">Edit</button>
+              <button type="button" class="btn btn-danger btn-sm btn-del" data-id="${esc(j.job_id)}" data-title="${esc(j.title)}">Delete</button>
+            </div>
+          </div>
+        </div>`;
+      }).join("");
+
+      grid.querySelectorAll(".btn-rerank").forEach((b) => {
+        b.addEventListener("click", async () => {
+          try {
+            const res = await api(`/api/jobs/${b.dataset.id}/rerank`, { method: "POST" });
+            toast(res.message, "success");
+            loadJobs();
+          } catch (err) { toast(err.message, "error"); }
+        });
+      });
+
+      grid.querySelectorAll(".btn-edit").forEach((b) => {
+        b.addEventListener("click", () => {
+          const j = jobsCache.find((x) => x.job_id === b.dataset.id);
+          if (!j) return;
+          document.getElementById("jobModalTitle").textContent = "Edit Job Requisition";
+          document.getElementById("jobIdField").value = j.job_id;
+          document.getElementById("jobTitle").value = j.title;
+          document.getElementById("jobDept").value = j.department;
+          document.getElementById("jobLocation").value = j.location;
+          document.getElementById("jobStatus").value = j.status;
+          document.getElementById("jobMinExp").value = j.min_experience;
+          document.getElementById("jobEdu").value = j.education_level || "bachelor";
+          document.getElementById("jobReqSkills").value = (j.required_skills || []).join(", ");
+          document.getElementById("jobPrefSkills").value = (j.preferred_skills || []).join(", ");
+          document.getElementById("jobDesc").value = j.description || "";
+          document.getElementById("jobThreshold").value = j.alert_threshold || 80;
+          const w = j.weights || {};
+          document.getElementById("wSkills").value = w.skills ?? 45;
+          document.getElementById("wExp").value = w.experience ?? 25;
+          document.getElementById("wEdu").value = w.education ?? 10;
+          document.getElementById("wRel").value = w.relevance ?? 20;
+          openModal("jobModal");
+        });
+      });
+
+      grid.querySelectorAll(".btn-del").forEach((b) => {
+        b.addEventListener("click", async () => {
+          if (!confirm(`Delete "${b.dataset.title}" and all linked candidate profiles?`)) return;
+          try {
+            await api(`/api/jobs/${b.dataset.id}`, { method: "DELETE" });
+            toast("Job requisition deleted.", "success");
+            loadJobs();
+          } catch (err) { toast(err.message, "error"); }
+        });
+      });
+    } catch (err) { toast(err.message, "error"); }
+  }
+
+  document.getElementById("btnNewJob").addEventListener("click", () => {
+    document.getElementById("jobModalTitle").textContent = "Create Job Requisition";
+    document.getElementById("jobForm").reset();
+    document.getElementById("jobIdField").value = "";
+    openModal("jobModal");
+  });
+
+  document.getElementById("jobForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const id = document.getElementById("jobIdField").value;
+    const payload = {
+      title: document.getElementById("jobTitle").value,
+      department: document.getElementById("jobDept").value,
+      location: document.getElementById("jobLocation").value,
+      status: document.getElementById("jobStatus").value,
+      min_experience: Number(document.getElementById("jobMinExp").value),
+      education_level: document.getElementById("jobEdu").value,
+      required_skills: document.getElementById("jobReqSkills").value,
+      preferred_skills: document.getElementById("jobPrefSkills").value,
+      description: document.getElementById("jobDesc").value,
+      alert_threshold: Number(document.getElementById("jobThreshold").value),
+      weights: {
+        skills: Number(document.getElementById("wSkills").value),
+        experience: Number(document.getElementById("wExp").value),
+        education: Number(document.getElementById("wEdu").value),
+        relevance: Number(document.getElementById("wRel").value),
+      },
+      rerank: true,
+    };
+    try {
+      const res = await api(id ? `/api/jobs/${id}` : "/api/jobs", { method: id ? "PUT" : "POST", body: payload });
+      toast(res.message, "success");
+      closeModal("jobModal");
+      loadJobs();
+    } catch (err) { toast(err.message, "error"); }
+  });
+
+  await loadJobs();
+});
+</script>
+{% endblock %}

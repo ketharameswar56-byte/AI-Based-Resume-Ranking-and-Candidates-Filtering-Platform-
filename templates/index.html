@@ -1,0 +1,259 @@
+{% extends "base.html" %}
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Recruiting Intelligence Dashboard{% endblock %}
+
+{% block content %}
+{% if active_mode == 'demo' %}
+<div class="banner-demo">
+  <div>
+    <strong>Local Demo Mode active:</strong> Data persists locally in <code class="mono">instance/demo_data.json</code> and Amazon SNS notifications are simulated and logged. Switch to <code class="mono">APP_MODE=aws</code> on EC2 with an IAM Role for live DynamoDB &amp; SNS.
+  </div>
+  <a href="{{ url_for('page_notifications') }}" class="btn btn-secondary btn-sm">AWS Status</a>
+</div>
+{% endif %}
+
+<section class="kpi-grid" id="kpiGrid">
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Total Candidates</div>
+      <div class="kpi-value" id="kpiCandidates">—</div>
+      <div class="kpi-meta" id="kpiPendingMeta">Loading pipeline…</div>
+    </div>
+    <div class="kpi-icon indigo">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Open Requisitions</div>
+      <div class="kpi-value" id="kpiOpenJobs">—</div>
+      <div class="kpi-meta" id="kpiTotalJobsMeta">—</div>
+    </div>
+    <div class="kpi-icon sky">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Avg. AI Match Score</div>
+      <div class="kpi-value" id="kpiAvgScore">—</div>
+      <div class="kpi-meta" id="kpiHighMatchMeta">—</div>
+    </div>
+    <div class="kpi-icon emerald">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+    </div>
+  </div>
+
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Active Shortlist</div>
+      <div class="kpi-value" id="kpiShortlisted">—</div>
+      <div class="kpi-meta">Shortlisted, Interview &amp; Offered</div>
+    </div>
+    <div class="kpi-icon amber">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+    </div>
+  </div>
+</section>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">AI Match Score Distribution</h2>
+        <p class="card-subtitle">Spread of candidates across match tiers</p>
+      </div>
+      <a href="{{ url_for('page_candidates') }}" class="btn btn-ghost btn-sm">Filter All</a>
+    </div>
+    <div class="card-body">
+      <div class="dist-chart" id="scoreDistChart"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Hiring Pipeline Funnel</h2>
+        <p class="card-subtitle">Candidates by current recruitment stage</p>
+      </div>
+      <a href="{{ url_for('page_jobs') }}" class="btn btn-ghost btn-sm">Manage Roles</a>
+    </div>
+    <div class="card-body">
+      <div class="bar-chart" id="pipelineChart"></div>
+    </div>
+  </div>
+</div>
+
+<div class="grid-main-side">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Top Ranked Candidates</h2>
+        <p class="card-subtitle">Highest AI match scores across open requisitions</p>
+      </div>
+      <a href="{{ url_for('page_candidates') }}" class="btn btn-secondary btn-sm">View All</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Target Role</th>
+            <th>Match</th>
+            <th>Exp.</th>
+            <th>Stage</th>
+          </tr>
+        </thead>
+        <tbody id="topCandidatesBody">
+          <tr><td colspan="5" class="empty-state">Loading candidates…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Top Skills: Supply vs. Demand</h2>
+        <p class="card-subtitle">Candidate skills compared with open job requirements</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="bar-chart" id="skillsChart"></div>
+    </div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Recent Pipeline Activity</h2>
+        <p class="card-subtitle">Centralized audit history</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="timeline" id="recentEventsList"></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Recent SNS Notifications</h2>
+        <p class="card-subtitle">Automated recruiting alerts</p>
+      </div>
+      <a href="{{ url_for('page_notifications') }}" class="btn btn-ghost btn-sm">Open Center</a>
+    </div>
+    <div class="card-body">
+      <div class="timeline" id="recentNotifsList"></div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const { api, esc, initials, scoreRingHTML, statusBadgeHTML, formatDateTime, toast } = window.TalentRank;
+  try {
+    const data = await api("/api/dashboard");
+    const k = data.kpis;
+    document.getElementById("kpiCandidates").textContent = k.total_candidates;
+    document.getElementById("kpiPendingMeta").textContent = `${k.pending_review} awaiting review`;
+    document.getElementById("kpiOpenJobs").textContent = k.open_jobs;
+    document.getElementById("kpiTotalJobsMeta").textContent = `${k.total_jobs} total requisitions`;
+    document.getElementById("kpiAvgScore").textContent = `${k.avg_match_score.toFixed(1)}%`;
+    document.getElementById("kpiHighMatchMeta").textContent = `${k.high_match_count} high-match (80%+)`;
+    document.getElementById("kpiShortlisted").textContent = k.shortlisted;
+
+    // Score Distribution
+    const distEl = document.getElementById("scoreDistChart");
+    const entries = Object.entries(data.score_distribution || {});
+    const maxDist = Math.max(1, ...entries.map(([, v]) => v));
+    distEl.innerHTML = entries.map(([label, count]) => {
+      const pct = Math.round((count / maxDist) * 100);
+      return `<div class="dist-col">
+        <span class="dist-count">${count}</span>
+        <div class="dist-bar" style="height:${Math.max(4, pct * 1.1)}px" title="${label}: ${count} candidate(s)"></div>
+        <span class="dist-label">${esc(label)}</span>
+      </div>`;
+    }).join("");
+
+    // Pipeline Funnel
+    const pipeEl = document.getElementById("pipelineChart");
+    const maxPipe = Math.max(1, ...data.pipeline.map((p) => p.count));
+    const colors = { new: "", screening: "", shortlisted: "emerald", interview: "amber", offered: "emerald", rejected: "rose" };
+    pipeEl.innerHTML = data.pipeline.map((p) => {
+      const pct = Math.round((p.count / maxPipe) * 100);
+      return `<div class="bar-row">
+        <span>${esc(p.label)}</span>
+        <div class="bar-track"><div class="bar-fill ${colors[p.stage] || ""}" style="width:${pct}%"></div></div>
+        <strong style="text-align:right">${p.count}</strong>
+      </div>`;
+    }).join("");
+
+    // Top Skills
+    const skillsEl = document.getElementById("skillsChart");
+    const maxSkill = Math.max(1, ...data.skill_chart.map((s) => Math.max(s.candidates, s.demand)));
+    skillsEl.innerHTML = data.skill_chart.map((s) => {
+      const pct = Math.round((s.candidates / maxSkill) * 100);
+      return `<div class="bar-row">
+        <span title="Required by ${s.demand} open role(s)">${esc(s.skill)}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${pct}%"></div></div>
+        <span class="text-muted" style="text-align:right;font-size:12px">${s.candidates}/${s.demand}</span>
+      </div>`;
+    }).join("") || `<div class="empty-state">No skills parsed yet.</div>`;
+
+    // Top Candidates Table
+    const tbody = document.getElementById("topCandidatesBody");
+    if (!data.top_candidates.length) {
+      tbody.innerHTML = `<tr><td colspan="5" class="empty-state">No candidates yet. <a href="/upload">Upload your first resume</a>.</td></tr>`;
+    } else {
+      tbody.innerHTML = data.top_candidates.map((c) => `
+        <tr>
+          <td>
+            <a href="/candidates/${esc(c.candidate_id)}" class="candidate-cell" style="text-decoration:none;color:inherit;">
+              <div class="cand-avatar">${esc(initials(c.full_name))}</div>
+              <div>
+                <span class="cand-name">${esc(c.full_name)}</span>
+                <span class="cand-sub">${esc(c.current_title || c.location)}</span>
+              </div>
+            </a>
+          </td>
+          <td>${esc(c.job_title)}</td>
+          <td>${scoreRingHTML(c.overall_score)}</td>
+          <td>${Number(c.years_experience || 0)} yrs</td>
+          <td>${statusBadgeHTML(c.status)}</td>
+        </tr>`).join("");
+    }
+
+    // Recent Events
+    const evEl = document.getElementById("recentEventsList");
+    evEl.innerHTML = (data.recent_events || []).slice(0, 6).map((e) => `
+      <div class="timeline-item">
+        <div class="timeline-dot"></div>
+        <div class="timeline-body">
+          <div class="timeline-text">${esc(e.details)}</div>
+          <div class="timeline-meta">${esc(e.actor)} • ${formatDateTime(e.created_at)}</div>
+        </div>
+      </div>`).join("") || `<div class="empty-state">No activity recorded yet.</div>`;
+
+    // Recent Notifications
+    const nEl = document.getElementById("recentNotifsList");
+    nEl.innerHTML = (data.recent_notifications || []).map((n) => `
+      <div class="timeline-item">
+        <div class="timeline-dot" style="background:${n.mode === "aws" ? "#059669" : "#d97706"}"></div>
+        <div class="timeline-body">
+          <div class="timeline-text"><strong>${esc(n.subject)}</strong></div>
+          <div class="timeline-meta">${esc(n.channel)} • ${formatDateTime(n.created_at)}</div>
+        </div>
+      </div>`).join("") || `<div class="empty-state">No SNS alerts sent yet.</div>`;
+  } catch (err) {
+    toast(err.message || "Failed to load dashboard.", "error");
+  }
+});
+</script>
+{% endblock %}

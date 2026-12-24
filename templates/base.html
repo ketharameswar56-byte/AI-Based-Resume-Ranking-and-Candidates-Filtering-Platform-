@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}TalentRank AI{% endblock %} — AI Resume Ranking &amp; Filtering</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo.svg') }}" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+      <a href="{{ url_for('page_dashboard') }}" class="sidebar-brand">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="TalentRank AI logo" />
+        <div>
+          <span class="brand-name">TalentRank AI</span>
+          <span class="brand-sub">AWS Recruiting Intelligence</span>
+        </div>
+      </a>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-label">Workspace</div>
+        <a href="{{ url_for('page_dashboard') }}" class="nav-link {% if active_page == 'dashboard' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+          Dashboard
+        </a>
+        <a href="{{ url_for('page_candidates') }}" class="nav-link {% if active_page == 'candidates' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          Ranked Candidates
+        </a>
+        <a href="{{ url_for('page_upload') }}" class="nav-link {% if active_page == 'upload' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          Upload Resumes
+        </a>
+        <a href="{{ url_for('page_jobs') }}" class="nav-link {% if active_page == 'jobs' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
+          Job Requisitions
+        </a>
+
+        <div class="nav-section-label" style="margin-top:12px;">Intelligence &amp; Cloud</div>
+        <a href="{{ url_for('page_chatbot') }}" class="nav-link {% if active_page == 'chatbot' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          AI Recruiter Chatbot
+        </a>
+        <a href="{{ url_for('page_notifications') }}" class="nav-link {% if active_page == 'notifications' %}active{% endif %}">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          SNS Alerts &amp; AWS
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="aws-status-card">
+          <div class="aws-status-title">
+            <span class="status-dot {{ active_mode }}"></span>
+            {% if active_mode == 'aws' %}AWS Cloud Connected{% else %}Local Demo Mode{% endif %}
+          </div>
+          <div class="aws-status-sub">
+            {% if active_mode == 'aws' %}
+              DynamoDB + SNS • {{ aws_region }}
+            {% else %}
+              JSON persistence (`instance/`) &amp; simulated SNS alerts
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-left">
+          <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          </button>
+          <h1 class="topbar-title">{% block page_title %}Dashboard{% endblock %}</h1>
+        </div>
+        <div class="topbar-right">
+          <span class="mode-pill {{ active_mode }}">
+            <span class="status-dot {{ active_mode }}"></span>
+            {% if active_mode == 'aws' %}AWS Live{% else %}Demo Mode{% endif %}
+          </span>
+          <select id="actorSelect" class="actor-select" title="Active user profile for audit trail">
+            <option value="Sarah Chen (Lead Recruiter)">Sarah Chen • Recruiter</option>
+            <option value="Marcus Vance (Hiring Manager)">Marcus Vance • Hiring Mgr</option>
+          </select>
+          <a href="{{ url_for('page_upload') }}" class="btn btn-primary btn-sm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            Upload Resume
+          </a>
+        </div>
+      </header>
+
+      <main class="page-content">
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+  </div>
+
+  <div id="toastContainer" class="toast-container"></div>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

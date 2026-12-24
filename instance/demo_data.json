@@ -1,0 +1,1445 @@
+{
+  "jobs": [
+    {
+      "job_id": "job-cloud-001",
+      "title": "Senior AWS Cloud Engineer",
+      "department": "Cloud Platform",
+      "location": "Remote (US)",
+      "employment_type": "Full-time",
+      "status": "open",
+      "min_experience": 5,
+      "education_level": "bachelor",
+      "alert_threshold": 80,
+      "required_skills": [
+        "AWS",
+        "Python",
+        "Amazon DynamoDB",
+        "Docker",
+        "Terraform",
+        "AWS IAM"
+      ],
+      "preferred_skills": [
+        "Amazon EC2",
+        "Amazon SNS",
+        "Kubernetes",
+        "CI/CD",
+        "CloudWatch"
+      ],
+      "weights": {
+        "skills": 45,
+        "experience": 25,
+        "education": 10,
+        "relevance": 20
+      },
+      "description": "Lead the design and operation of highly available AWS serverless and EC2-based platforms. Build Python automation using Boto3, manage least-privilege IAM policies, model scalable DynamoDB tables, configure SNS event pipelines, and standardize deployments with Terraform and Docker.",
+      "created_at": "2026-12-01T09:00:00Z",
+      "updated_at": "2026-12-18T14:30:00Z"
+    },
+    {
+      "job_id": "job-ai-002",
+      "title": "Applied AI / NLP Engineer",
+      "department": "AI Intelligence",
+      "location": "Austin, TX (Hybrid)",
+      "employment_type": "Full-time",
+      "status": "open",
+      "min_experience": 3,
+      "education_level": "master",
+      "alert_threshold": 78,
+      "required_skills": [
+        "Python",
+        "Machine Learning",
+        "NLP",
+        "LLMs",
+        "PyTorch",
+        "REST API"
+      ],
+      "preferred_skills": [
+        "RAG",
+        "AWS",
+        "Docker",
+        "Scikit-Learn",
+        "FastAPI"
+      ],
+      "weights": {
+        "skills": 50,
+        "experience": 20,
+        "education": 15,
+        "relevance": 15
+      },
+      "description": "Build production resume parsing, semantic ranking, and conversational recruiter assistant pipelines using Python, NLP, PyTorch, and modern LLMs. Deploy resilient REST APIs and RAG evaluation workflows on cloud infrastructure.",
+      "created_at": "2026-12-03T11:15:00Z",
+      "updated_at": "2026-12-19T10:00:00Z"
+    },
+    {
+      "job_id": "job-fs-003",
+      "title": "Full-Stack Python Developer",
+      "department": "Product Engineering",
+      "location": "New York, NY",
+      "employment_type": "Full-time",
+      "status": "open",
+      "min_experience": 3,
+      "education_level": "bachelor",
+      "alert_threshold": 78,
+      "required_skills": [
+        "Python",
+        "Flask",
+        "JavaScript",
+        "HTML5",
+        "CSS3",
+        "SQL"
+      ],
+      "preferred_skills": [
+        "React",
+        "AWS",
+        "Boto3",
+        "Git",
+        "Testing"
+      ],
+      "weights": {
+        "skills": 45,
+        "experience": 20,
+        "education": 10,
+        "relevance": 25
+      },
+      "description": "Develop intuitive recruiting dashboards and high-reliability REST APIs using Flask, JavaScript, HTML5, CSS3, and SQL/DynamoDB. Collaborate closely with UX designers and cloud architects to deliver fast, accessible hiring tools.",
+      "created_at": "2026-12-05T13:45:00Z",
+      "updated_at": "2026-12-20T16:20:00Z"
+    },
+    {
+      "job_id": "job-de-004",
+      "title": "Data Platform Engineer",
+      "department": "Data & Analytics",
+      "location": "Seattle, WA",
+      "employment_type": "Full-time",
+      "status": "paused",
+      "min_experience": 4,
+      "education_level": "bachelor",
+      "alert_threshold": 80,
+      "required_skills": [
+        "Python",
+        "SQL",
+        "ETL",
+        "Apache Spark",
+        "PostgreSQL",
+        "AWS"
+      ],
+      "preferred_skills": [
+        "Airflow",
+        "Snowflake",
+        "Kafka",
+        "Docker",
+        "Terraform"
+      ],
+      "weights": {
+        "skills": 45,
+        "experience": 25,
+        "education": 10,
+        "relevance": 20
+      },
+      "description": "Architect reliable batch and streaming ETL pipelines powering analytics dashboards and ML feature stores. Maintain PostgreSQL, Spark, and AWS data services.",
+      "created_at": "2026-11-28T08:00:00Z",
+      "updated_at": "2026-12-16T12:00:00Z"
+    }
+  ],
+  "candidates": [
+    {
+      "candidate_id": "cand-1001",
+      "job_id": "job-cloud-001",
+      "job_title": "Senior AWS Cloud Engineer",
+      "full_name": "Elena Rostova",
+      "email": "elena.rostova@proton.example",
+      "phone": "(415) 555-0142",
+      "location": "San Francisco, CA",
+      "current_title": "Staff Cloud Infrastructure Engineer",
+      "years_experience": 8.0,
+      "education": "M.S. in Computer Science, Stanford University",
+      "education_level": "master",
+      "skills": [
+        "AWS",
+        "Amazon EC2",
+        "Amazon DynamoDB",
+        "Amazon SNS",
+        "AWS IAM",
+        "Python",
+        "Boto3",
+        "Docker",
+        "Kubernetes",
+        "Terraform",
+        "CI/CD",
+        "CloudWatch",
+        "Linux",
+        "Security"
+      ],
+      "raw_text_excerpt": "Elena Rostova | San Francisco, CA | elena.rostova@proton.example\nStaff Cloud Infrastructure Engineer with 8+ years of experience designing multi-region AWS platforms.\nLed migration of 40 microservices onto Amazon EC2, DynamoDB, and serverless Lambda using Terraform and Docker.\nImplemented least-privilege AWS IAM instance profiles, Amazon SNS event alerts, CloudWatch dashboards, and CI/CD pipelines in Python/Boto3.\nReduced cloud deployment times by 68% and improved SLA availability to 99.98%.",
+      "file_name": "elena_rostova_resume.pdf",
+      "stored_filename": "",
+      "file_type": "pdf",
+      "file_size": 241335,
+      "status": "shortlisted",
+      "rating": 5,
+      "source": "LinkedIn Sourcing",
+      "recruiter_notes": [
+        {
+          "id": "note-1",
+          "author": "Sarah Chen (Lead Recruiter)",
+          "text": "Exceptional IAM + DynamoDB architecture background. Hiring manager excited to fast-track.",
+          "created_at": "2026-12-19T09:10:00Z"
+        }
+      ],
+      "uploaded_at": "2026-12-18T10:15:00Z",
+      "updated_at": "2026-12-18T10:15:00Z",
+      "overall_score": 98.2,
+      "fit_label": "Strong Match",
+      "score_breakdown": {
+        "skills": 100.0,
+        "experience": 95.5,
+        "education": 95.0,
+        "relevance": 99.0
+      },
+      "matched_skills": [
+        "AWS",
+        "Python",
+        "Amazon DynamoDB",
+        "Docker",
+        "Terraform",
+        "AWS IAM"
+      ],
+      "missing_skills": [],
+      "preferred_matched": [
+        "Amazon EC2",
+        "Amazon SNS",
+        "Kubernetes",
+        "CI/CD",
+        "CloudWatch"
+      ],
+      "strengths": [
+        "Matched 6/6 required skills (AWS, Python, Amazon DynamoDB, Docker, Terraform).",
+        "Bonus preferred skills: Amazon EC2, Amazon SNS, Kubernetes, CI/CD.",
+        "Exceeds or meets experience requirement (8 yrs vs. 5 yrs min).",
+        "Meets education benchmark (M.S. in Computer Science, Stanford University).",
+        "Strong semantic alignment with job description (99% relevance)."
+      ],
+      "gaps": [
+        "No major gaps detected against core job requirements."
+      ],
+      "interview_questions": [
+        "Walk us through a production project where you used AWS and Python at scale.",
+        "Describe the most challenging architectural or delivery tradeoff you made as a Staff Cloud Infrastructure Engineer."
+      ],
+      "summary": "Strong Match (98.2%) for Senior AWS Cloud Engineer. Satisfies 6 of 6 required skills with 8 years of experience."
+    },
+    {
+      "candidate_id": "cand-1002",
+      "job_id": "job-cloud-001",
+      "job_title": "Senior AWS Cloud Engineer",
+      "full_name": "Marcus Vance",
+      "email": "marcus.vance@cloudmail.example",
+      "phone": "(206) 555-0198",
+      "location": "Seattle, WA",
+      "current_title": "Senior DevOps & AWS Engineer",
+      "years_experience": 6.5,
+      "education": "B.S. in Software Engineering, University of Washington",
+      "education_level": "bachelor",
+      "skills": [
+        "AWS",
+        "Amazon EC2",
+        "Amazon DynamoDB",
+        "AWS IAM",
+        "Python",
+        "Docker",
+        "Terraform",
+        "CI/CD",
+        "Git",
+        "Linux",
+        "Prometheus",
+        "Grafana"
+      ],
+      "raw_text_excerpt": "Marcus Vance | Seattle, WA | marcus.vance@cloudmail.example\nSenior DevOps Engineer with 6.5 years of experience automating AWS environments.\nBuilt Terraform modules for VPC, EC2 autoscaling groups, DynamoDB tables, and IAM roles.\nAutomated CI/CD deployment workflows with GitHub Actions, Docker, and Python scripting.\nStrong observability expertise using Prometheus, Grafana, and Linux systems.",
+      "file_name": "marcus_vance_resume.pdf",
+      "stored_filename": "",
+      "file_type": "pdf",
+      "file_size": 155442,
+      "status": "interview",
+      "rating": 4,
+      "source": "Employee Referral",
+      "recruiter_notes": [
+        {
+          "id": "note-2",
+          "author": "Marcus Vance (Hiring Manager)",
+          "text": "Technical screen scheduled for Thursday at 2 PM EST.",
+          "created_at": "2026-12-20T11:20:00Z"
+        }
+      ],
+      "uploaded_at": "2026-12-17T15:40:00Z",
+      "updated_at": "2026-12-17T15:40:00Z",
+      "overall_score": 83.7,
+      "fit_label": "Good Match",
+      "score_breakdown": {
+        "skills": 89.2,
+        "experience": 90.2,
+        "education": 90.0,
+        "relevance": 60.2
+      },
+      "matched_skills": [
+        "AWS",
+        "Python",
+        "Amazon DynamoDB",
+        "Docker",
+        "Terraform",
+        "AWS IAM"
+      ],
+      "missing_skills": [],
+      "preferred_matched": [
+        "Amazon EC2",
+        "CI/CD"
+      ],
+      "strengths": [
+        "Matched 6/6 required skills (AWS, Python, Amazon DynamoDB, Docker, Terraform).",
+        "Bonus preferred skills: Amazon EC2, CI/CD.",
+        "Exceeds or meets experience requirement (6.5 yrs vs. 5 yrs min).",
+        "Meets education benchmark (B.S. in Software Engineering, University of Washington)."
+      ],
+      "gaps": [
+        "No major gaps detected against core job requirements."
+      ],
+      "interview_questions": [
+        "Walk us through a production project where you used AWS and Python at scale.",
+        "Describe the most challenging architectural or delivery tradeoff you made as a Senior DevOps & AWS Engineer."
+      ],
+      "summary": "Good Match (83.7%) for Senior AWS Cloud Engineer. Satisfies 6 of 6 required skills with 6.5 years of experience."
+    },
+    {
+      "candidate_id": "cand-1003",
+      "job_id": "job-cloud-001",
+      "job_title": "Senior AWS Cloud Engineer",
+      "full_name": "Priya Nair",
+      "email": "priya.nair@techmail.example",
+      "phone": "(512) 555-0174",
+      "location": "Austin, TX",
+      "current_title": "Cloud Systems Engineer",
+      "years_experience": 5.0,
+      "education": "B.Tech in Information Technology, Anna University",
+      "education_level": "bachelor",
+      "skills": [
+        "AWS",
+        "Amazon S3",
+        "Amazon EC2",
+        "Amazon SNS",
+        "Python",
+        "Boto3",
+        "Docker",
+        "Linux",
+        "REST API",
+        "Flask",
+        "Git"
+      ],
+      "raw_text_excerpt": "Priya Nair | Austin, TX | priya.nair@techmail.example\nCloud Systems Engineer with 5 years of experience deploying Flask APIs on Amazon EC2.\nIntegrated Boto3 with Amazon S3, Amazon SNS notification topics, and CloudWatch alarms.\nContainerized internal tooling with Docker and Linux shell scripts. Exploring Terraform certification.",
+      "file_name": "priya_nair_resume.pdf",
+      "stored_filename": "",
+      "file_type": "pdf",
+      "file_size": 220371,
+      "status": "screening",
+      "rating": 4,
+      "source": "Career Portal",
+      "recruiter_notes": [],
+      "uploaded_at": "2026-12-19T08:05:00Z",
+      "updated_at": "2026-12-19T08:05:00Z",
+      "overall_score": 71.6,
+      "fit_label": "Good Match",
+      "score_breakdown": {
+        "skills": 65.5,
+        "experience": 85.0,
+        "education": 90.0,
+        "relevance": 59.3
+      },
+      "matched_skills": [
+        "AWS",
+        "Python",
+        "Docker",
+        "Terraform"
+      ],
+      "missing_skills": [
+        "Amazon DynamoDB",
+        "AWS IAM"
+      ],
+      "preferred_matched": [
+        "Amazon EC2",
+        "Amazon SNS",
+        "CloudWatch"
+      ],
+      "strengths": [
+        "Matched 4/6 required skills (AWS, Python, Docker, Terraform).",
+        "Bonus preferred skills: Amazon EC2, Amazon SNS, CloudWatch.",
+        "Exceeds or meets experience requirement (5 yrs vs. 5 yrs min).",
+        "Meets education benchmark (B.Tech in Information Technology, Anna University)."
+      ],
+      "gaps": [
+        "Missing required skill(s): Amazon DynamoDB, AWS IAM."
+      ],
+      "interview_questions": [
+        "Walk us through a production project where you used AWS and Python at scale.",
+        "This role relies on Amazon DynamoDB. What adjacent technologies have you used, and how quickly could you ramp up?",
+        "Describe the most challenging architectural or delivery tradeoff you made as a Cloud Systems Engineer."
+      ],
+      "summary": "Good Match (71.6%) for Senior AWS Cloud Engineer. Satisfies 4 of 6 required skills with 5 years of experience."
+    },
+    {
+      "candidate_id": "cand-1004",
+      "job_id": "job-cloud-001",
+      "job_title": "Senior AWS Cloud Engineer",
+      "full_name": "David Kim",
+      "email": "david.kim@webdev.example",
+      "phone": "(312) 555-0133",
+      "location": "Chicago, IL",
+      "current_title": "Backend Developer",
+      "years_experience": 3.5,
+      "education": "B.S. in Computer Science, UIUC",
+      "education_level": "bachelor",
+      "skills": [
+        "Python",
+        "AWS",
+        "Docker",
+        "PostgreSQL",
+        "SQL",
+        "REST API",
+        "Git"
+      ],
+      "raw_text_excerpt": "David Kim | Chicago, IL | david.kim@webdev.example\nBackend Developer with 3.5 years of experience building REST APIs in Python and PostgreSQL.\nManaged containerized deployments using Docker and introductory AWS EC2 services.",
+      "file_name": "david_kim_resume.pdf",
+      "stored_filename": "",
+      "file_type": "pdf",
+      "file_size": 176224,
+      "status": "new",
+      "rating": 3,
+      "source": "Indeed",
+      "recruiter_notes": [],
+      "uploaded_at": "2026-12-21T07:50:00Z",
+      "updated_at": "2026-12-21T07:50:00Z",
+      "overall_score": 51.5,
+      "fit_label": "Low Match",
+      "score_breakdown": {
+        "skills": 44.6,
+        "experience": 58.8,
+        "education": 90.0,
+        "relevance": 38.7
+      },
+      "matched_skills": [
+        "AWS",
+        "Python",
+        "Docker"
+      ],
+      "missing_skills": [
+        "Amazon DynamoDB",
+        "Terraform",
+        "AWS IAM"
+      ],
+      "preferred_matched": [
+        "Amazon EC2"
+      ],
+      "strengths": [
+        "Matched 3/6 required skills (AWS, Python, Docker).",
+        "Bonus preferred skills: Amazon EC2.",
+        "Meets education benchmark (B.S. in Computer Science, UIUC)."
+      ],
+      "gaps": [
+        "Missing required skill(s): Amazon DynamoDB, Terraform, AWS IAM.",
+        "Experience below target by 1.5 year(s) (3.5 vs. 5 yrs).",
+        "Low domain keyword overlap with the job description \u2014 verify practical background."
+      ],
+      "interview_questions": [
+        "Walk us through a production project where you used AWS and Python at scale.",
+        "This role relies on Amazon DynamoDB. What adjacent technologies have you used, and how quickly could you ramp up?",
+        "Describe the most challenging architectural or delivery tradeoff you made as a Backend Developer."
+      ],
+      "summary": "Low Match (51.5%) for Senior AWS Cloud Engineer. Satisfies 3 of 6 required skills with 3.5 years of experience."
+    },
+    {
+      "candidate_id": "cand-2001",
+      "job_id": "job-ai-002",
+      "job_title": "Applied AI / NLP Engineer",
+      "full_name": "Dr. Aisha Patel",
+      "email": "aisha.patel@ailabs.example",
+      "phone": "(650) 555-0166",
+      "location": "Austin, TX",
+      "current_title": "Senior NLP Research Engineer",
+      "years_experience": 7.0,
+      "education": "Ph.D. in Machine Learning & NLP, UT Austin",
+      "education_level": "phd",
+      "skills": [
+        "Python",
+        "Machine Learning",
+        "Deep Learning",
+        "NLP",
+        "LLMs",
+        "RAG",
+        "PyTorch",
+        "Scikit-Learn",
+        "FastAPI",
+        "REST API",
+        "AWS",
+        "Docker",
+        "MLOps"
+      ],
+      "raw_text_excerpt": "Dr. Aisha Patel | Austin, TX | aisha.patel@ailabs.example\nSenior NLP Research Engineer with 7 years of experience deploying production LLMs and RAG pipelines.\nArchitected semantic resume ranking and document extraction systems in PyTorch, FastAPI, and AWS.\nPublished 6 peer-reviewed papers on transformer fine-tuning and information retrieval.",
+      "file_name": "dr_aisha_patel_resume.pdf",
+      "stored_filename": "",
+      "file_type": "pdf",
+      "file_size": 156131,
+      "status": "offered",
+      "rating": 5,
+      "source": "Direct Outreach",
+      "recruiter_notes": [
+        {
+          "id": "note-3",
+          "author": "Sarah Chen (Lead Recruiter)",
+          "text": "Final panel unanimously recommended offer. Verbal offer sent!",
+          "created_at": "2026-12-21T16:45:00Z"
+        }
+      ],
+      "uploaded_at": "2026-12-14T13:00:00Z",
+      "updated_at": "2026-12-14T13:00:00Z",
+      "overall_score": 94.7,
+      "fit_label": "Strong Match",
+      "score_breakdown": {
+        "skills": 100.0,
+        "experience": 99.0,
+        "education": 95.0,
+        "relevance": 71.3
+      },
+      "matched_skills": [
+        "Python",
+        "Machine Learning",
+        "NLP",
+        "LLMs",
+        "PyTorch",
+        "REST API"
+      ],
+      "missing_skills": [],
+      "preferred_matched": [
+        "RAG",
+        "AWS",
+        "Docker",
+        "Scikit-Learn",
+        "FastAPI"
+      ],
+      "strengths": [
+        "Matched 6/6 required skills (Python, Machine Learning, NLP, LLMs, PyTorch).",
+        "Bonus preferred skills: RAG, AWS, Docker, Scikit-Learn.",
+        "Exceeds or meets experience requirement (7 yrs vs. 3 yrs min).",
+        "Meets education benchmark (Ph.D. in Machine Learning & NLP, UT Austin).",
+        "Strong semantic alignment with job description (71% relevance)."
+      ],
+      "gaps": [
+        "No major gaps detected against core job requirements."
+      ],
+      "interview_questions": [
+        "Walk us through a production project where you used Python and Machine Learning at scale.",
+        "Describe the most challenging architectural or delivery tradeoff you made as a Senior NLP Research Engineer."
+      ],
+      "summary": "Strong Match (94.7%) for Applied AI / NLP Engineer. Satisfies 6 of 6 required skills with 7 years of experience."
+    },
+    {
+      "candidate_id": "cand-2002",
+      "job_id": "job-ai-002",
+      "job_title": "Applied AI / NLP Engineer",
+      "full_name": "Lucas Meyer",
+      "email": "lucas.meyer@datahub.example",
+      "phone": "(617) 555-0129",
+      "location": "Boston, MA",
+      "current_title": "Machine Learning Engineer",
+      "years_experience": 4.5,
+      "education": "M.S. in Data Science, Northeastern University",
+      "education_level": "master",
+      "skills": [
+        "Python",
+        "Machine Learning",
+        "NLP",
+        "LLMs",
+        "PyTorch",
+        "TensorFlow",
+        "Scikit-Learn",
+        "Pandas",
+        "NumPy",
+        "REST API",
+        "Docker"
+      ],
+      "raw_text_excerpt": "Lucas Meyer | Boston, MA | lucas.meyer@datahub.example\nMachine Learning Engineer with 4.5 years of experience in NLP classification and ranking.\nBuilt custom entity extractors with PyTorch and Scikit-Learn exposed via REST APIs.\nHands-on with LLM prompt evaluation and Docker deployment pipelines.",
+      "file_name": "lucas_meyer_resume.pdf",
+      "stored_filename": "",
+      "file_type": "pdf",
+      "file_size": 203404,
+      "status": "shortlisted",
+      "rating": 4,
+      "source": "LinkedIn Sourcing",
+      "recruiter_notes": [],
+      "uploaded_at": "2026-12-18T12:25:00Z",
+      "updated_at": "2026-12-18T12:25:00Z",
+      "overall_score": 86.9,
+      "fit_label": "Strong Match",
+      "score_breakdown": {
+        "skills": 89.2,
+        "experience": 90.2,
+        "education": 90.0,
+        "relevance": 71.9
+      },
+      "matched_skills": [
+        "Python",
+        "Machine Learning",
+        "NLP",
+        "LLMs",
+        "PyTorch",
+        "REST API"
+      ],
+      "missing_skills": [],
+      "preferred_matched": [
+        "Docker",
+        "Scikit-Learn"
+      ],
+      "strengths": [
+        "Matched 6/6 required skills (Python, Machine Learning, NLP, LLMs, PyTorch).",
+        "Bonus preferred skills: Docker, Scikit-Learn.",
+        "Exceeds or meets experience requirement (4.5 yrs vs. 3 yrs min).",
+        "Meets education benchmark (M.S. in Data Science, Northeastern University).",
+        "Strong semantic alignment with job description (72% relevance)."
+      ],
+      "gaps": [
+        "No major gaps detected against core job requirements."
+      ],
+      "interview_questions": [
+        "Walk us through a production project where you used Python and Machine Learning at scale.",
+        "Describe the most challenging architectural or delivery tradeoff you made as a Machine Learning Engineer."
+      ],
+      "summary": "Strong Match (86.9%) for Applied AI / NLP Engineer. Satisfies 6 of 6 required skills with 4.5 years of experience."
+    },
+    {
+      "candidate_id": "cand-2003",
+      "job_id": "job-ai-002",
+      "job_title": "Applied AI / NLP Engineer",
+      "full_name": "Hannah Brooks",
+      "email": "hannah.brooks@analytics.example",
+      "phone": "(303) 555-0118",
+      "location": "Denver, CO",
+      "current_title": "Data Scientist",
+      "years_experience": 3.0,
+      "education": "B.S. in Applied Mathematics, CU Boulder",
+      "education_level": "bachelor",
+      "skills": [
+        "Python",
+        "Machine Learning",
+        "Scikit-Learn",
+        "Pandas",
+        "NumPy",
+        "SQL",
+        "Tableau",
+        "Statistics"
+      ],
+      "raw_text_excerpt": "Hannah Brooks | Denver, CO | hannah.brooks@analytics.example\nData Scientist with 3 years of experience building churn prediction models and A/B testing frameworks.\nProficient in Python, Pandas, Scikit-Learn, SQL, and Tableau dashboards. Looking to pivot deeper into NLP and LLMs.",
+      "file_name": "hannah_brooks_resume.pdf",
+      "stored_filename": "",
+      "file_type": "pdf",
+      "file_size": 174794,
+      "status": "screening",
+      "rating": 3,
+      "source": "Career Portal",
+      "recruiter_notes": [],
+      "uploaded_at": "2026-12-20T09:30:00Z",
+      "updated_at": "2026-12-20T09:30:00Z",
+      "overall_score": 62.0,
+      "fit_label": "Moderate Match",
+      "score_breakdown": {
+        "skills": 58.3,
+        "experience": 85.0,
+        "education": 72.0,
+        "relevance": 33.4
+      },
+      "matched_skills": [
+        "Python",
+        "Machine Learning",
+        "NLP",
+        "LLMs"
+      ],
+      "missing_skills": [
+        "PyTorch",
+        "REST API"
+      ],
+      "preferred_matched": [
+        "Scikit-Learn"
+      ],
+      "strengths": [
+        "Matched 4/6 required skills (Python, Machine Learning, NLP, LLMs).",
+        "Bonus preferred skills: Scikit-Learn.",
+        "Exceeds or meets experience requirement (3 yrs vs. 3 yrs min)."
+      ],
+      "gaps": [
+        "Missing required skill(s): PyTorch, REST API.",
+        "Education level below preferred (Master's Degree).",
+        "Low domain keyword overlap with the job description \u2014 verify practical background."
+      ],
+      "interview_questions": [
+        "Walk us through a production project where you used Python and Machine Learning at scale.",
+        "This role relies on PyTorch. What adjacent technologies have you used, and how quickly could you ramp up?",
+        "Describe the most challenging architectural or delivery tradeoff you made as a Data Scientist."
+      ],
+      "summary": "Moderate Match (62.0%) for Applied AI / NLP Engineer. Satisfies 4 of 6 required skills with 3 years of experience."
+    },
+    {
+      "candidate_id": "cand-3001",
+      "job_id": "job-fs-003",
+      "job_title": "Full-Stack Python Developer",
+      "full_name": "Sofia Alvarez",
+      "email": "sofia.alvarez@fullstack.example",
+      "phone": "(212) 555-0181",
+      "location": "New York, NY",
+      "current_title": "Senior Full-Stack Engineer",
+      "years_experience": 6.0,
+      "education": "B.S. in Computer Science, Columbia University",
+      "education_level": "bachelor",
+      "skills": [
+        "Python",
+        "Flask",
+        "JavaScript",
+        "TypeScript",
+        "React",
+        "HTML5",
+        "CSS3",
+        "SQL",
+        "PostgreSQL",
+        "AWS",
+        "Boto3",
+        "Git",
+        "Testing",
+        "REST API"
+      ],
+      "raw_text_excerpt": "Sofia Alvarez | New York, NY | sofia.alvarez@fullstack.example\nSenior Full-Stack Engineer with 6 years of experience delivering high-throughput web apps with Flask, React, JavaScript, HTML5, CSS3, and SQL.\nIntegrated AWS DynamoDB and SNS notifications using Boto3 for real-time enterprise dashboards.\nAdvocate for automated pytest coverage, accessible UI/UX, and clean REST API design.",
+      "file_name": "sofia_alvarez_resume.pdf",
+      "stored_filename": "",
+      "file_type": "pdf",
+      "file_size": 200683,
+      "status": "interview",
+      "rating": 5,
+      "source": "Career Portal",
+      "recruiter_notes": [
+        {
+          "id": "note-4",
+          "author": "Marcus Vance (Hiring Manager)",
+          "text": "Strong live coding round. Final system design review next Tuesday.",
+          "created_at": "2026-12-21T10:00:00Z"
+        }
+      ],
+      "uploaded_at": "2026-12-16T14:10:00Z",
+      "updated_at": "2026-12-16T14:10:00Z",
+      "overall_score": 91.7,
+      "fit_label": "Strong Match",
+      "score_breakdown": {
+        "skills": 100.0,
+        "experience": 95.5,
+        "education": 90.0,
+        "relevance": 74.3
+      },
+      "matched_skills": [
+        "Python",
+        "Flask",
+        "JavaScript",
+        "HTML5",
+        "CSS3",
+        "SQL"
+      ],
+      "missing_skills": [],
+      "preferred_matched": [
+        "React",
+        "AWS",
+        "Boto3",
+        "Git",
+        "Testing"
+      ],
+      "strengths": [
+        "Matched 6/6 required skills (Python, Flask, JavaScript, HTML5, CSS3).",
+        "Bonus preferred skills: React, AWS, Boto3, Git.",
+        "Exceeds or meets experience requirement (6 yrs vs. 3 yrs min).",
+        "Meets education benchmark (B.S. in Computer Science, Columbia University).",
+        "Strong semantic alignment with job description (74% relevance)."
+      ],
+      "gaps": [
+        "No major gaps detected against core job requirements."
+      ],
+      "interview_questions": [
+        "Walk us through a production project where you used Python and Flask at scale.",
+        "Describe the most challenging architectural or delivery tradeoff you made as a Senior Full-Stack Engineer."
+      ],
+      "summary": "Strong Match (91.7%) for Full-Stack Python Developer. Satisfies 6 of 6 required skills with 6 years of experience."
+    },
+    {
+      "candidate_id": "cand-3002",
+      "job_id": "job-fs-003",
+      "job_title": "Full-Stack Python Developer",
+      "full_name": "Noah Takahashi",
+      "email": "noah.takahashi@devmail.example",
+      "phone": "(646) 555-0155",
+      "location": "New York, NY",
+      "current_title": "Python Web Developer",
+      "years_experience": 4.0,
+      "education": "B.S. in Information Systems, NYU",
+      "education_level": "bachelor",
+      "skills": [
+        "Python",
+        "Flask",
+        "Django",
+        "JavaScript",
+        "HTML5",
+        "CSS3",
+        "SQL",
+        "MySQL",
+        "Git",
+        "REST API"
+      ],
+      "raw_text_excerpt": "Noah Takahashi | New York, NY | noah.takahashi@devmail.example\nPython Web Developer with 4 years of experience creating customer portals in Flask, Django, HTML5, CSS3, and JavaScript.\nExperienced with relational SQL schemas, REST API optimization, and collaborative Git workflows.",
+      "file_name": "noah_takahashi_resume.pdf",
+      "stored_filename": "",
+      "file_type": "pdf",
+      "file_size": 223107,
+      "status": "shortlisted",
+      "rating": 4,
+      "source": "LinkedIn Sourcing",
+      "recruiter_notes": [],
+      "uploaded_at": "2026-12-19T16:15:00Z",
+      "updated_at": "2026-12-19T16:15:00Z",
+      "overall_score": 82.4,
+      "fit_label": "Good Match",
+      "score_breakdown": {
+        "skills": 85.6,
+        "experience": 88.5,
+        "education": 90.0,
+        "relevance": 68.6
+      },
+      "matched_skills": [
+        "Python",
+        "Flask",
+        "JavaScript",
+        "HTML5",
+        "CSS3",
+        "SQL"
+      ],
+      "missing_skills": [],
+      "preferred_matched": [
+        "Git"
+      ],
+      "strengths": [
+        "Matched 6/6 required skills (Python, Flask, JavaScript, HTML5, CSS3).",
+        "Bonus preferred skills: Git.",
+        "Exceeds or meets experience requirement (4 yrs vs. 3 yrs min).",
+        "Meets education benchmark (B.S. in Information Systems, NYU)."
+      ],
+      "gaps": [
+        "No major gaps detected against core job requirements."
+      ],
+      "interview_questions": [
+        "Walk us through a production project where you used Python and Flask at scale.",
+        "Describe the most challenging architectural or delivery tradeoff you made as a Python Web Developer."
+      ],
+      "summary": "Good Match (82.4%) for Full-Stack Python Developer. Satisfies 6 of 6 required skills with 4 years of experience."
+    },
+    {
+      "candidate_id": "cand-3003",
+      "job_id": "job-fs-003",
+      "job_title": "Full-Stack Python Developer",
+      "full_name": "Liam O'Connor",
+      "email": "liam.oconnor@mail.example",
+      "phone": "(917) 555-0149",
+      "location": "Brooklyn, NY",
+      "current_title": "Junior Frontend Developer",
+      "years_experience": 1.5,
+      "education": "Associate's Degree in Web Development",
+      "education_level": "associate",
+      "skills": [
+        "JavaScript",
+        "HTML5",
+        "CSS3",
+        "React",
+        "Git",
+        "UI/UX"
+      ],
+      "raw_text_excerpt": "Liam O'Connor | Brooklyn, NY | liam.oconnor@mail.example\nJunior Frontend Developer with 1.5 years of experience crafting responsive UIs with HTML5, CSS3, JavaScript, and React.\nLearning backend Python fundamentals.",
+      "file_name": "liam_o'connor_resume.pdf",
+      "stored_filename": "",
+      "file_type": "pdf",
+      "file_size": 206581,
+      "status": "rejected",
+      "rating": 2,
+      "source": "Indeed",
+      "recruiter_notes": [
+        {
+          "id": "note-5",
+          "author": "Sarah Chen (Lead Recruiter)",
+          "text": "Great frontend potential, but role requires production Flask/SQL experience.",
+          "created_at": "2026-12-15T14:20:00Z"
+        }
+      ],
+      "uploaded_at": "2026-12-12T11:40:00Z",
+      "updated_at": "2026-12-12T11:40:00Z",
+      "overall_score": 56.9,
+      "fit_label": "Moderate Match",
+      "score_breakdown": {
+        "skills": 61.9,
+        "experience": 42.0,
+        "education": 72.0,
+        "relevance": 53.8
+      },
+      "matched_skills": [
+        "Python",
+        "JavaScript",
+        "HTML5",
+        "CSS3"
+      ],
+      "missing_skills": [
+        "Flask",
+        "SQL"
+      ],
+      "preferred_matched": [
+        "React",
+        "Git"
+      ],
+      "strengths": [
+        "Matched 4/6 required skills (Python, JavaScript, HTML5, CSS3).",
+        "Bonus preferred skills: React, Git."
+      ],
+      "gaps": [
+        "Missing required skill(s): Flask, SQL.",
+        "Experience below target by 1.5 year(s) (1.5 vs. 3 yrs).",
+        "Education level below preferred (Bachelor's Degree)."
+      ],
+      "interview_questions": [
+        "Walk us through a production project where you used Python and JavaScript at scale.",
+        "This role relies on Flask. What adjacent technologies have you used, and how quickly could you ramp up?",
+        "Describe the most challenging architectural or delivery tradeoff you made as a Junior Frontend Developer."
+      ],
+      "summary": "Moderate Match (56.9%) for Full-Stack Python Developer. Satisfies 4 of 6 required skills with 1.5 years of experience."
+    },
+    {
+      "candidate_id": "cand-4001",
+      "job_id": "job-de-004",
+      "job_title": "Data Platform Engineer",
+      "full_name": "Omar Hassan",
+      "email": "omar.hassan@dataeng.example",
+      "phone": "(206) 555-0188",
+      "location": "Seattle, WA",
+      "current_title": "Lead Data Engineer",
+      "years_experience": 6.0,
+      "education": "M.S. in Computer Engineering, Georgia Tech",
+      "education_level": "master",
+      "skills": [
+        "Python",
+        "SQL",
+        "ETL",
+        "Apache Spark",
+        "PostgreSQL",
+        "AWS",
+        "Airflow",
+        "Snowflake",
+        "Kafka",
+        "Docker",
+        "Terraform"
+      ],
+      "raw_text_excerpt": "Omar Hassan | Seattle, WA | omar.hassan@dataeng.example\nLead Data Engineer with 6 years of experience running Apache Spark, Airflow, and Kafka ETL pipelines on AWS.\nOptimized PostgreSQL and Snowflake data warehouses serving 120+ internal analysts.",
+      "file_name": "omar_hassan_resume.pdf",
+      "stored_filename": "",
+      "file_type": "pdf",
+      "file_size": 155354,
+      "status": "shortlisted",
+      "rating": 5,
+      "source": "Employee Referral",
+      "recruiter_notes": [],
+      "uploaded_at": "2026-12-15T09:05:00Z",
+      "updated_at": "2026-12-15T09:05:00Z",
+      "overall_score": 95.9,
+      "fit_label": "Strong Match",
+      "score_breakdown": {
+        "skills": 100.0,
+        "experience": 92.0,
+        "education": 95.0,
+        "relevance": 91.9
+      },
+      "matched_skills": [
+        "Python",
+        "SQL",
+        "ETL",
+        "Apache Spark",
+        "PostgreSQL",
+        "AWS"
+      ],
+      "missing_skills": [],
+      "preferred_matched": [
+        "Airflow",
+        "Snowflake",
+        "Kafka",
+        "Docker",
+        "Terraform"
+      ],
+      "strengths": [
+        "Matched 6/6 required skills (Python, SQL, ETL, Apache Spark, PostgreSQL).",
+        "Bonus preferred skills: Airflow, Snowflake, Kafka, Docker.",
+        "Exceeds or meets experience requirement (6 yrs vs. 4 yrs min).",
+        "Meets education benchmark (M.S. in Computer Engineering, Georgia Tech).",
+        "Strong semantic alignment with job description (92% relevance)."
+      ],
+      "gaps": [
+        "No major gaps detected against core job requirements."
+      ],
+      "interview_questions": [
+        "Walk us through a production project where you used Python and SQL at scale.",
+        "Describe the most challenging architectural or delivery tradeoff you made as a Lead Data Engineer."
+      ],
+      "summary": "Strong Match (95.9%) for Data Platform Engineer. Satisfies 6 of 6 required skills with 6 years of experience."
+    },
+    {
+      "candidate_id": "cand-4002",
+      "job_id": "job-de-004",
+      "job_title": "Data Platform Engineer",
+      "full_name": "Grace Chen",
+      "email": "grace.chen@clouddata.example",
+      "phone": "(425) 555-0162",
+      "location": "Bellevue, WA",
+      "current_title": "Analytics Engineer",
+      "years_experience": 4.0,
+      "education": "B.S. in Statistics, University of Michigan",
+      "education_level": "bachelor",
+      "skills": [
+        "Python",
+        "SQL",
+        "PostgreSQL",
+        "ETL",
+        "dbt",
+        "Snowflake",
+        "Tableau",
+        "AWS"
+      ],
+      "raw_text_excerpt": "Grace Chen | Bellevue, WA | grace.chen@clouddata.example\nAnalytics Engineer with 4 years of experience transforming datasets with Python, SQL, dbt, and Snowflake.\nMaintained AWS ETL workflows and executive Tableau dashboards.",
+      "file_name": "grace_chen_resume.pdf",
+      "stored_filename": "",
+      "file_type": "pdf",
+      "file_size": 163776,
+      "status": "screening",
+      "rating": 4,
+      "source": "Career Portal",
+      "recruiter_notes": [],
+      "uploaded_at": "2026-12-18T17:10:00Z",
+      "updated_at": "2026-12-18T17:10:00Z",
+      "overall_score": 74.2,
+      "fit_label": "Good Match",
+      "score_breakdown": {
+        "skills": 71.9,
+        "experience": 85.0,
+        "education": 90.0,
+        "relevance": 58.2
+      },
+      "matched_skills": [
+        "Python",
+        "SQL",
+        "ETL",
+        "PostgreSQL",
+        "AWS"
+      ],
+      "missing_skills": [
+        "Apache Spark"
+      ],
+      "preferred_matched": [
+        "Snowflake"
+      ],
+      "strengths": [
+        "Matched 5/6 required skills (Python, SQL, ETL, PostgreSQL, AWS).",
+        "Bonus preferred skills: Snowflake.",
+        "Exceeds or meets experience requirement (4 yrs vs. 4 yrs min).",
+        "Meets education benchmark (B.S. in Statistics, University of Michigan)."
+      ],
+      "gaps": [
+        "Missing required skill(s): Apache Spark."
+      ],
+      "interview_questions": [
+        "Walk us through a production project where you used Python and SQL at scale.",
+        "This role relies on Apache Spark. What adjacent technologies have you used, and how quickly could you ramp up?",
+        "Describe the most challenging architectural or delivery tradeoff you made as a Analytics Engineer."
+      ],
+      "summary": "Good Match (74.2%) for Data Platform Engineer. Satisfies 5 of 6 required skills with 4 years of experience."
+    }
+  ],
+  "events": [
+    {
+      "entity_id": "cand-1001",
+      "event_timestamp": "2026-12-18T10:15:00Z",
+      "event_id": "evt-b054fd3890",
+      "entity_type": "candidate",
+      "action": "resume_uploaded",
+      "actor": "AI Parser Pipeline",
+      "details": "Parsed elena_rostova_resume.pdf and scored 98.2% against Senior AWS Cloud Engineer.",
+      "metadata": {
+        "job_id": "job-cloud-001",
+        "score": 98.2
+      },
+      "created_at": "2026-12-18T10:15:00Z"
+    },
+    {
+      "entity_id": "cand-1001",
+      "event_timestamp": "2026-12-18T18:00:00Z",
+      "event_id": "evt-b6eb800e16",
+      "entity_type": "candidate",
+      "action": "status_changed",
+      "actor": "Sarah Chen (Lead Recruiter)",
+      "details": "Status updated to Shortlisted.",
+      "metadata": {
+        "status": "shortlisted",
+        "job_id": "job-cloud-001"
+      },
+      "created_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "entity_id": "cand-1002",
+      "event_timestamp": "2026-12-17T15:40:00Z",
+      "event_id": "evt-5d31b346bb",
+      "entity_type": "candidate",
+      "action": "resume_uploaded",
+      "actor": "AI Parser Pipeline",
+      "details": "Parsed marcus_vance_resume.pdf and scored 83.7% against Senior AWS Cloud Engineer.",
+      "metadata": {
+        "job_id": "job-cloud-001",
+        "score": 83.7
+      },
+      "created_at": "2026-12-17T15:40:00Z"
+    },
+    {
+      "entity_id": "cand-1002",
+      "event_timestamp": "2026-12-17T18:00:00Z",
+      "event_id": "evt-6437cc8003",
+      "entity_type": "candidate",
+      "action": "status_changed",
+      "actor": "Sarah Chen (Lead Recruiter)",
+      "details": "Status updated to Interview.",
+      "metadata": {
+        "status": "interview",
+        "job_id": "job-cloud-001"
+      },
+      "created_at": "2026-12-17T18:00:00Z"
+    },
+    {
+      "entity_id": "cand-1003",
+      "event_timestamp": "2026-12-19T08:05:00Z",
+      "event_id": "evt-e805a5e5cd",
+      "entity_type": "candidate",
+      "action": "resume_uploaded",
+      "actor": "AI Parser Pipeline",
+      "details": "Parsed priya_nair_resume.pdf and scored 71.6% against Senior AWS Cloud Engineer.",
+      "metadata": {
+        "job_id": "job-cloud-001",
+        "score": 71.6
+      },
+      "created_at": "2026-12-19T08:05:00Z"
+    },
+    {
+      "entity_id": "cand-1003",
+      "event_timestamp": "2026-12-19T18:00:00Z",
+      "event_id": "evt-170571f47f",
+      "entity_type": "candidate",
+      "action": "status_changed",
+      "actor": "Sarah Chen (Lead Recruiter)",
+      "details": "Status updated to Screening.",
+      "metadata": {
+        "status": "screening",
+        "job_id": "job-cloud-001"
+      },
+      "created_at": "2026-12-19T18:00:00Z"
+    },
+    {
+      "entity_id": "cand-1004",
+      "event_timestamp": "2026-12-21T07:50:00Z",
+      "event_id": "evt-56c0d6939d",
+      "entity_type": "candidate",
+      "action": "resume_uploaded",
+      "actor": "AI Parser Pipeline",
+      "details": "Parsed david_kim_resume.pdf and scored 51.5% against Senior AWS Cloud Engineer.",
+      "metadata": {
+        "job_id": "job-cloud-001",
+        "score": 51.5
+      },
+      "created_at": "2026-12-21T07:50:00Z"
+    },
+    {
+      "entity_id": "cand-2001",
+      "event_timestamp": "2026-12-14T13:00:00Z",
+      "event_id": "evt-b4e121a91b",
+      "entity_type": "candidate",
+      "action": "resume_uploaded",
+      "actor": "AI Parser Pipeline",
+      "details": "Parsed dr_aisha_patel_resume.pdf and scored 94.7% against Applied AI / NLP Engineer.",
+      "metadata": {
+        "job_id": "job-ai-002",
+        "score": 94.7
+      },
+      "created_at": "2026-12-14T13:00:00Z"
+    },
+    {
+      "entity_id": "cand-2001",
+      "event_timestamp": "2026-12-14T18:00:00Z",
+      "event_id": "evt-7d1da684ad",
+      "entity_type": "candidate",
+      "action": "status_changed",
+      "actor": "Sarah Chen (Lead Recruiter)",
+      "details": "Status updated to Offered.",
+      "metadata": {
+        "status": "offered",
+        "job_id": "job-ai-002"
+      },
+      "created_at": "2026-12-14T18:00:00Z"
+    },
+    {
+      "entity_id": "cand-2002",
+      "event_timestamp": "2026-12-18T12:25:00Z",
+      "event_id": "evt-31bfd8685a",
+      "entity_type": "candidate",
+      "action": "resume_uploaded",
+      "actor": "AI Parser Pipeline",
+      "details": "Parsed lucas_meyer_resume.pdf and scored 86.9% against Applied AI / NLP Engineer.",
+      "metadata": {
+        "job_id": "job-ai-002",
+        "score": 86.9
+      },
+      "created_at": "2026-12-18T12:25:00Z"
+    },
+    {
+      "entity_id": "cand-2002",
+      "event_timestamp": "2026-12-18T18:00:00Z",
+      "event_id": "evt-fc80c32376",
+      "entity_type": "candidate",
+      "action": "status_changed",
+      "actor": "Sarah Chen (Lead Recruiter)",
+      "details": "Status updated to Shortlisted.",
+      "metadata": {
+        "status": "shortlisted",
+        "job_id": "job-ai-002"
+      },
+      "created_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "entity_id": "cand-2003",
+      "event_timestamp": "2026-12-20T09:30:00Z",
+      "event_id": "evt-3f880235ad",
+      "entity_type": "candidate",
+      "action": "resume_uploaded",
+      "actor": "AI Parser Pipeline",
+      "details": "Parsed hannah_brooks_resume.pdf and scored 62.0% against Applied AI / NLP Engineer.",
+      "metadata": {
+        "job_id": "job-ai-002",
+        "score": 62.0
+      },
+      "created_at": "2026-12-20T09:30:00Z"
+    },
+    {
+      "entity_id": "cand-2003",
+      "event_timestamp": "2026-12-20T18:00:00Z",
+      "event_id": "evt-09cfe30ffe",
+      "entity_type": "candidate",
+      "action": "status_changed",
+      "actor": "Sarah Chen (Lead Recruiter)",
+      "details": "Status updated to Screening.",
+      "metadata": {
+        "status": "screening",
+        "job_id": "job-ai-002"
+      },
+      "created_at": "2026-12-20T18:00:00Z"
+    },
+    {
+      "entity_id": "cand-3001",
+      "event_timestamp": "2026-12-16T14:10:00Z",
+      "event_id": "evt-46d3bb19ab",
+      "entity_type": "candidate",
+      "action": "resume_uploaded",
+      "actor": "AI Parser Pipeline",
+      "details": "Parsed sofia_alvarez_resume.pdf and scored 91.7% against Full-Stack Python Developer.",
+      "metadata": {
+        "job_id": "job-fs-003",
+        "score": 91.7
+      },
+      "created_at": "2026-12-16T14:10:00Z"
+    },
+    {
+      "entity_id": "cand-3001",
+      "event_timestamp": "2026-12-16T18:00:00Z",
+      "event_id": "evt-0b2f413182",
+      "entity_type": "candidate",
+      "action": "status_changed",
+      "actor": "Sarah Chen (Lead Recruiter)",
+      "details": "Status updated to Interview.",
+      "metadata": {
+        "status": "interview",
+        "job_id": "job-fs-003"
+      },
+      "created_at": "2026-12-16T18:00:00Z"
+    },
+    {
+      "entity_id": "cand-3002",
+      "event_timestamp": "2026-12-19T16:15:00Z",
+      "event_id": "evt-c930612a35",
+      "entity_type": "candidate",
+      "action": "resume_uploaded",
+      "actor": "AI Parser Pipeline",
+      "details": "Parsed noah_takahashi_resume.pdf and scored 82.4% against Full-Stack Python Developer.",
+      "metadata": {
+        "job_id": "job-fs-003",
+        "score": 82.4
+      },
+      "created_at": "2026-12-19T16:15:00Z"
+    },
+    {
+      "entity_id": "cand-3002",
+      "event_timestamp": "2026-12-19T18:00:00Z",
+      "event_id": "evt-0982361047",
+      "entity_type": "candidate",
+      "action": "status_changed",
+      "actor": "Sarah Chen (Lead Recruiter)",
+      "details": "Status updated to Shortlisted.",
+      "metadata": {
+        "status": "shortlisted",
+        "job_id": "job-fs-003"
+      },
+      "created_at": "2026-12-19T18:00:00Z"
+    },
+    {
+      "entity_id": "cand-3003",
+      "event_timestamp": "2026-12-12T11:40:00Z",
+      "event_id": "evt-1d8c490f12",
+      "entity_type": "candidate",
+      "action": "resume_uploaded",
+      "actor": "AI Parser Pipeline",
+      "details": "Parsed liam_o'connor_resume.pdf and scored 56.9% against Full-Stack Python Developer.",
+      "metadata": {
+        "job_id": "job-fs-003",
+        "score": 56.9
+      },
+      "created_at": "2026-12-12T11:40:00Z"
+    },
+    {
+      "entity_id": "cand-3003",
+      "event_timestamp": "2026-12-12T18:00:00Z",
+      "event_id": "evt-9326af845f",
+      "entity_type": "candidate",
+      "action": "status_changed",
+      "actor": "Sarah Chen (Lead Recruiter)",
+      "details": "Status updated to Rejected.",
+      "metadata": {
+        "status": "rejected",
+        "job_id": "job-fs-003"
+      },
+      "created_at": "2026-12-12T18:00:00Z"
+    },
+    {
+      "entity_id": "cand-4001",
+      "event_timestamp": "2026-12-15T09:05:00Z",
+      "event_id": "evt-d769a32a14",
+      "entity_type": "candidate",
+      "action": "resume_uploaded",
+      "actor": "AI Parser Pipeline",
+      "details": "Parsed omar_hassan_resume.pdf and scored 95.9% against Data Platform Engineer.",
+      "metadata": {
+        "job_id": "job-de-004",
+        "score": 95.9
+      },
+      "created_at": "2026-12-15T09:05:00Z"
+    },
+    {
+      "entity_id": "cand-4001",
+      "event_timestamp": "2026-12-15T18:00:00Z",
+      "event_id": "evt-1488341f98",
+      "entity_type": "candidate",
+      "action": "status_changed",
+      "actor": "Sarah Chen (Lead Recruiter)",
+      "details": "Status updated to Shortlisted.",
+      "metadata": {
+        "status": "shortlisted",
+        "job_id": "job-de-004"
+      },
+      "created_at": "2026-12-15T18:00:00Z"
+    },
+    {
+      "entity_id": "cand-4002",
+      "event_timestamp": "2026-12-18T17:10:00Z",
+      "event_id": "evt-ce1f6e371d",
+      "entity_type": "candidate",
+      "action": "resume_uploaded",
+      "actor": "AI Parser Pipeline",
+      "details": "Parsed grace_chen_resume.pdf and scored 74.2% against Data Platform Engineer.",
+      "metadata": {
+        "job_id": "job-de-004",
+        "score": 74.2
+      },
+      "created_at": "2026-12-18T17:10:00Z"
+    },
+    {
+      "entity_id": "cand-4002",
+      "event_timestamp": "2026-12-18T18:00:00Z",
+      "event_id": "evt-06e6b23eb3",
+      "entity_type": "candidate",
+      "action": "status_changed",
+      "actor": "Sarah Chen (Lead Recruiter)",
+      "details": "Status updated to Screening.",
+      "metadata": {
+        "status": "screening",
+        "job_id": "job-de-004"
+      },
+      "created_at": "2026-12-18T18:00:00Z"
+    },
+    {
+      "entity_id": "job-cloud-001",
+      "event_timestamp": "2026-12-01T09:00:00Z",
+      "event_id": "evt-fea87534f6",
+      "entity_type": "job",
+      "action": "job_created",
+      "actor": "Marcus Vance (Hiring Manager)",
+      "details": "Created requisition 'Senior AWS Cloud Engineer' with 6 required skills.",
+      "metadata": {
+        "job_id": "job-cloud-001"
+      },
+      "created_at": "2026-12-01T09:00:00Z"
+    }
+  ],
+  "notifications": [
+    {
+      "notification_id": "notif-9001",
+      "event_type": "high_match_alert",
+      "subject": "[TalentRank AI] High-Match Candidate: Elena Rostova (Senior AWS Cloud Engineer)",
+      "message": "Elena Rostova scored strongly against Senior AWS Cloud Engineer. Review profile and consider fast-tracking to technical interview.",
+      "channel": "Amazon SNS (Simulated)",
+      "topic_arn": "local://simulated-talentrank-alerts",
+      "mode": "simulated",
+      "status": "delivered",
+      "aws_message_id": "",
+      "related_candidate_id": "cand-1001",
+      "related_job_id": "job-cloud-001",
+      "created_at": "2026-12-18T10:15:30Z"
+    },
+    {
+      "notification_id": "notif-9002",
+      "event_type": "status_changed",
+      "subject": "[TalentRank AI] Offer Extended: Dr. Aisha Patel",
+      "message": "Candidate Dr. Aisha Patel moved to Offered for Applied AI / NLP Engineer by Sarah Chen (Lead Recruiter).",
+      "channel": "Amazon SNS (Simulated)",
+      "topic_arn": "local://simulated-talentrank-alerts",
+      "mode": "simulated",
+      "status": "delivered",
+      "aws_message_id": "",
+      "related_candidate_id": "cand-2001",
+      "related_job_id": "job-ai-002",
+      "created_at": "2026-12-21T16:46:00Z"
+    },
+    {
+      "notification_id": "notif-9003",
+      "event_type": "status_changed",
+      "subject": "[TalentRank AI] Interview Scheduled: Sofia Alvarez",
+      "message": "Candidate Sofia Alvarez moved to Interview stage for Full-Stack Python Developer.",
+      "channel": "Amazon SNS (Simulated)",
+      "topic_arn": "local://simulated-talentrank-alerts",
+      "mode": "simulated",
+      "status": "delivered",
+      "aws_message_id": "",
+      "related_candidate_id": "cand-3001",
+      "related_job_id": "job-fs-003",
+      "created_at": "2026-12-20T13:12:00Z"
+    }
+  ]
+}

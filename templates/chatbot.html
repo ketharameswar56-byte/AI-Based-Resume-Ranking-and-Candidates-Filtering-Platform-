@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}AI Recruiter Chatbot{% endblock %}
+{% block page_title %}AI Recruiter Assistant{% endblock %}
+
+{% block content %}
+<div class="chat-shell">
+  <div class="card chat-panel">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Live Candidate &amp; Pipeline Copilot</h2>
+        <p class="card-subtitle">Queries your real DynamoDB / local candidate database in real time</p>
+      </div>
+      <button type="button" id="btnClearChat" class="btn btn-ghost btn-sm">Clear Chat</button>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <form class="chat-input-bar" id="chatForm">
+      <input type="text" id="chatInput" class="form-control" placeholder="Ask e.g. 'Top 3 candidates for Senior AWS Cloud Engineer' or 'Compare top 2 candidates'…" autocomplete="off" />
+      <button type="submit" class="btn btn-primary" id="btnSendChat">Ask AI</button>
+    </form>
+  </div>
+
+  <div class="card" style="height:fit-content;">
+    <div class="card-header"><h3 class="card-title">Suggested Prompts</h3></div>
+    <div class="card-body" id="suggestedPrompts">
+      <button type="button" class="prompt-pill">Show hiring pipeline summary</button>
+      <button type="button" class="prompt-pill">Top 3 candidates for Senior AWS Cloud Engineer</button>
+      <button type="button" class="prompt-pill">Compare top 2 candidates</button>
+      <button type="button" class="prompt-pill">Which candidates know AWS and Python with 5+ years?</button>
+      <button type="button" class="prompt-pill">Who is missing Terraform?</button>
+      <button type="button" class="prompt-pill">Draft interview questions for Elena Rostova</button>
+      <button type="button" class="prompt-pill">Show shortlisted candidates</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const { api, esc, statusBadgeHTML, toast } = window.TalentRank;
+  const messagesEl = document.getElementById("chatMessages");
+  const inputEl = document.getElementById("chatInput");
+  const formEl = document.getElementById("chatForm");
+
+  function formatRichText(text) {
+    return esc(text).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+  }
+
+  function appendUser(text) {
+    const div = document.createElement("div");
+    div.className = "chat-msg user";
+    div.innerHTML = `<div class="chat-bubble">${esc(text)}</div>`;
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  function appendBot(data) {
+    const div = document.createElement("div");
+    div.className = "chat-msg bot";
+    let html = `<div class="chat-bubble">${formatRichText(data.reply || "")}</div>`;
+
+    if (data.table && data.table.length) {
+      const cols = Object.keys(data.table[0]);
+      html += `<div class="card"><div class="table-wrap"><table class="data-table"><thead><tr>${cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr></thead><tbody>`
+        + data.table.map((r) => `<tr>${cols.map((c) => `<td>${esc(r[c])}</td>`).join("")}</tr>`).join("")
+        + `</tbody></table></div></div>`;
+    }
+
+    if (data.cards && data.cards.length) {
+      html += `<div class="chat-cards-grid">` + data.cards.map((c) => `
+        <a class="mini-cand-card" href="/candidates/${esc(c.candidate_id)}">
+          <div class="flex-between">
+            <strong>${esc(c.full_name)}</strong>
+            <span class="badge badge-shortlisted">${Number(c.overall_score || 0).toFixed(0)}%</span>
+          </div>
+          <div class="cand-sub">${esc(c.job_title)} • ${Number(c.years_experience || 0)} yrs</div>
+          <div style="margin-top:6px;">${statusBadgeHTML(c.status)}</div>
+          <div style="margin-top:6px;">${(c.matched_skills || []).slice(0, 3).map((s) => `<span class="skill-chip matched">${esc(s)}</span>`).join("")}</div>
+        </a>`).join("") + `</div>`;
+    }
+
+    div.innerHTML = html;
+    messagesEl.appendChild(div);
+    messagesEl.scrollTop = messagesEl.scrollHeight;
+  }
+
+  async function sendQuery(text) {
+    const q = (text || "").trim();
+    if (!q) return;
+    appendUser(q);
+    inputEl.value = "";
+    try {
+      const res = await api("/api/chatbot", { method: "POST", body: { message: q } });
+      appendBot(res);
+    } catch (err) {
+      toast(err.message, "error");
+    }
+  }
+
+  function resetChat() {
+    messagesEl.innerHTML = "";
+    appendBot({
+      reply: "Welcome to **TalentRank AI Copilot**! Ask me to rank candidates, spot skill gaps, compare finalists, summarize your pipeline, or draft tailored interview questions.",
+    });
+  }
+
+  formEl.addEventListener("submit", (e) => {
+    e.preventDefault();
+    sendQuery(inputEl.value);
+  });
+
+  document.querySelectorAll("#suggestedPrompts .prompt-pill").forEach((btn) => {
+    btn.addEventListener("click", () => sendQuery(btn.textContent));
+  });
+
+  document.getElementById("btnClearChat").addEventListener("click", resetChat);
+  resetChat();
+});
+</script>
+{% endblock %}

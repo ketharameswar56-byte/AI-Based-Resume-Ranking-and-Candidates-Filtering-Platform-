@@ -1,0 +1,154 @@
+{% extends "base.html" %}
+{% block title %}SNS Alerts &amp; AWS{% endblock %}
+{% block page_title %}Amazon SNS Notifications &amp; AWS Status{% endblock %}
+
+{% block content %}
+<div class="grid-main-side">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">SNS Notification Log</h2>
+        <p class="card-subtitle">Automated high-match, stage-change, and digest alerts</p>
+      </div>
+      <select id="eventFilter" class="form-control" style="width:auto;min-width:170px;padding:6px 10px;">
+        <option value="all">All Event Types</option>
+        <option value="high_match_alert">High-Match Alert</option>
+        <option value="status_changed">Status Changed</option>
+        <option value="resume_processed">Resume Parsed</option>
+        <option value="job_published">Job Published</option>
+        <option value="bulk_ranking_completed">Bulk Re-Rank</option>
+        <option value="recruiter_digest">Recruiter Digest</option>
+        <option value="manual_test">Manual Test</option>
+      </select>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Subject &amp; Message</th>
+            <th>Event</th>
+            <th>Delivery</th>
+            <th>Timestamp</th>
+          </tr>
+        </thead>
+        <tbody id="notifsBody">
+          <tr><td colspan="4" class="empty-state">Loading notifications…</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div>
+    <div class="card mb-16">
+      <div class="card-header"><h3 class="card-title">Send Test SNS Alert</h3></div>
+      <div class="card-body">
+        <form id="testSnsForm">
+          <div class="form-group">
+            <label class="form-label" for="testSubject">Subject</label>
+            <input type="text" id="testSubject" class="form-control" value="[TalentRank AI] Test Recruiter Notification" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="testMessage">Message Body</label>
+            <textarea id="testMessage" class="form-control" placeholder="Verify SNS topic delivery or local simulation log…"></textarea>
+          </div>
+          <button type="submit" class="btn btn-primary" style="width:100%;">Dispatch SNS Alert</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">AWS Integration Health</h3></div>
+      <div class="card-body" id="awsStatusPanel">
+        <div class="empty-state">Checking configuration…</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const { api, esc, formatDateTime, toast } = window.TalentRank;
+  const notifsBody = document.getElementById("notifsBody");
+  const filterEl = document.getElementById("eventFilter");
+  const statusPanel = document.getElementById("awsStatusPanel");
+
+  async function loadNotifications() {
+    try {
+      const et = filterEl.value;
+      const data = await api(`/api/notifications?event_type=${encodeURIComponent(et)}`);
+      if (!data.notifications.length) {
+        notifsBody.innerHTML = `<tr><td colspan="4" class="empty-state">No notifications found for this filter.</td></tr>`;
+        return;
+      }
+      notifsBody.innerHTML = data.notifications.map((n) => {
+        const badgeCls = n.status === "failed" ? "badge-failed" : (n.mode === "aws" ? "badge-aws" : "badge-simulated");
+        return `<tr>
+          <td>
+            <strong>${esc(n.subject)}</strong>
+            <div class="cand-sub">${esc(n.message)}</div>
+            ${n.aws_message_id ? `<div class="mono text-muted">MessageId: ${esc(n.aws_message_id)}</div>` : ""}
+          </td>
+          <td><span class="skill-chip">${esc(n.event_type)}</span></td>
+          <td><span class="badge ${badgeCls}">${esc(n.mode === "aws" ? "AWS SNS" : "Simulated")} • ${esc(n.status)}</span></td>
+          <td style="white-space:nowrap">${formatDateTime(n.created_at)}</td>
+        </tr>`;
+      }).join("");
+    } catch (err) { toast(err.message, "error"); }
+  }
+
+  async function loadStatus() {
+    try {
+      const s = await api("/api/status");
+      const cfg = s.aws_config;
+      const tbls = cfg.dynamodb_tables;
+      statusPanel.innerHTML = `
+        <div class="mb-16">
+          <span class="mode-pill ${esc(s.active_mode)}"><span class="status-dot ${esc(s.active_mode)}"></span>Active Mode: ${esc(s.active_mode.toUpperCase())}</span>
+          <p class="form-hint mt-12">${esc(s.mode_reason)}</p>
+        </div>
+        <div class="form-label">Region</div>
+        <div class="mono mb-16">${esc(cfg.region)}</div>
+        <div class="form-label">DynamoDB Tables</div>
+        <ul class="mono" style="margin:4px 0 14px;padding-left:18px;">
+          <li>${esc(tbls.jobs)}</li>
+          <li>${esc(tbls.candidates)}</li>
+          <li>${esc(tbls.events)}</li>
+          <li>${esc(tbls.notifications)}</li>
+        </ul>
+        <div class="form-label">SNS Topic ARN</div>
+        <div class="mono mb-16" style="word-break:break-all;">${esc(cfg.sns_topic_arn)}</div>
+        <div class="form-label">Authentication</div>
+        <div class="cand-sub mb-16">${esc(cfg.auth_method)}</div>
+        <div class="form-label">Document Parsers</div>
+        <div>
+          <span class="skill-chip ${s.parsers.pdf ? "matched" : "missing"}">PDF: ${s.parsers.pdf ? "Ready" : "Missing"}</span>
+          <span class="skill-chip ${s.parsers.docx ? "matched" : "missing"}">DOCX: ${s.parsers.docx ? "Ready" : "Missing"}</span>
+          <span class="skill-chip matched">TXT/MD: Ready</span>
+        </div>`;
+    } catch (err) { toast(err.message, "error"); }
+  }
+
+  filterEl.addEventListener("change", loadNotifications);
+
+  document.getElementById("testSnsForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    try {
+      const res = await api("/api/notifications/test", {
+        method: "POST",
+        body: {
+          subject: document.getElementById("testSubject").value,
+          message: document.getElementById("testMessage").value,
+        },
+      });
+      toast(res.message, "success");
+      document.getElementById("testMessage").value = "";
+      loadNotifications();
+    } catch (err) { toast(err.message, "error"); }
+  });
+
+  await Promise.all([loadNotifications(), loadStatus()]);
+});
+</script>
+{% endblock %}

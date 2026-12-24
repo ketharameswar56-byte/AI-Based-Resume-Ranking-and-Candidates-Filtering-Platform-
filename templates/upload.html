@@ -1,0 +1,247 @@
+{% extends "base.html" %}
+{% block title %}Upload Resumes{% endblock %}
+{% block page_title %}Upload &amp; Parse Resumes{% endblock %}
+
+{% block content %}
+<div class="grid-main-side">
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <h2 class="card-title">Automated Resume Ingestion Pipeline</h2>
+        <p class="card-subtitle">Supports PDF, DOCX, TXT, and MD (up to 10 MB each) or raw text paste</p>
+      </div>
+    </div>
+    <div class="card-body">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label" for="targetJob">Target Job Requisition *</label>
+          <select id="targetJob" class="form-control" required></select>
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="sourceInput">Application Source</label>
+          <select id="sourceInput" class="form-control">
+            <option value="Career Portal">Career Portal</option>
+            <option value="LinkedIn Sourcing">LinkedIn Sourcing</option>
+            <option value="Employee Referral">Employee Referral</option>
+            <option value="Direct Outreach">Direct Outreach</option>
+            <option value="Agency Submission">Agency Submission</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <button type="button" class="tab-btn active" data-tab="fileTab">Upload Files</button>
+        <button type="button" class="tab-btn" data-tab="pasteTab">Paste Resume Text</button>
+      </div>
+
+      <div id="fileTab">
+        <div class="dropzone" id="dropzone">
+          <div class="dropzone-icon">
+            <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+          </div>
+          <h3>Drag &amp; drop resumes here, or click to browse</h3>
+          <p>Batch upload multiple PDF, DOCX, TXT, or Markdown resumes for instant AI ranking</p>
+          <input type="file" id="fileInput" multiple accept=".pdf,.docx,.txt,.md" hidden />
+        </div>
+        <div id="fileQueue"></div>
+      </div>
+
+      <div id="pasteTab" style="display:none;">
+        <div class="form-group">
+          <div class="flex-between mb-16" style="margin-bottom:6px;">
+            <label class="form-label" for="pasteLabel" style="margin:0;">Filename / Label</label>
+            <button type="button" class="btn btn-ghost btn-sm" id="btnFillSample">Load Sample AWS Resume</button>
+          </div>
+          <input type="text" id="pasteLabel" class="form-control" value="candidate_resume.txt" />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="pasteText">Resume Content *</label>
+          <textarea id="pasteText" class="form-control" style="min-height:220px;" placeholder="Paste full resume text including name, email, skills, experience, and education…"></textarea>
+        </div>
+      </div>
+
+      <div class="flex-between mt-16" style="flex-wrap:wrap;gap:12px;">
+        <label style="display:flex;align-items:center;gap:8px;font-size:13px;cursor:pointer;">
+          <input type="checkbox" id="notifySnsCheck" checked />
+          Trigger Amazon SNS alert after parsing (auto-flags high matches)
+        </label>
+        <button type="button" id="btnSubmitUpload" class="btn btn-primary btn-lg">Parse &amp; Rank Resume(s)</button>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="card mb-16">
+      <div class="card-header"><h3 class="card-title">How Our AI Ranking Works</h3></div>
+      <div class="card-body">
+        <ol style="margin:0;padding-left:18px;font-size:13.5px;color:var(--text-secondary);">
+          <li style="margin-bottom:8px;"><strong>Text Extraction:</strong> Reads PDF, DOCX, TXT, or MD safely with strict extension and size validation.</li>
+          <li style="margin-bottom:8px;"><strong>Entity &amp; Skill Parsing:</strong> Identifies contact details, title, years of experience, education, and 70+ normalized tech skills.</li>
+          <li style="margin-bottom:8px;"><strong>Weighted Scoring:</strong> Scores Skills Fit, Experience, Education, and JD Semantic Relevance using the role's weights.</li>
+          <li><strong>AWS Persistence &amp; Alerts:</strong> Saves to DynamoDB (or local JSON in Demo Mode) and fires Amazon SNS alerts for top matches.</li>
+        </ol>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header"><h3 class="card-title">Latest Processing Results</h3></div>
+      <div class="card-body" id="uploadResults">
+        <div class="empty-state" style="padding:20px 10px;">Upload or paste a resume to inspect extracted fields and AI score.</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const { api, esc, scoreRingHTML, formatBytes, toast } = window.TalentRank;
+  let activeTab = "fileTab";
+  let queuedFiles = [];
+
+  const targetJob = document.getElementById("targetJob");
+  const dropzone = document.getElementById("dropzone");
+  const fileInput = document.getElementById("fileInput");
+  const fileQueue = document.getElementById("fileQueue");
+  const resultsEl = document.getElementById("uploadResults");
+  const btnSubmit = document.getElementById("btnSubmitUpload");
+
+  try {
+    const data = await api("/api/jobs");
+    targetJob.innerHTML = data.jobs.map((j) =>
+      `<option value="${esc(j.job_id)}">${esc(j.title)} (${esc(j.department)})</option>`
+    ).join("");
+  } catch (err) {
+    toast(err.message, "error");
+  }
+
+  document.querySelectorAll(".tab-btn").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+      btn.classList.add("active");
+      activeTab = btn.dataset.tab;
+      document.getElementById("fileTab").style.display = activeTab === "fileTab" ? "block" : "none";
+      document.getElementById("pasteTab").style.display = activeTab === "pasteTab" ? "block" : "none";
+    });
+  });
+
+  function renderQueue() {
+    fileQueue.innerHTML = queuedFiles.map((f, i) => `
+      <div class="file-queue-item">
+        <span><strong>${esc(f.name)}</strong> <span class="text-muted">(${formatBytes(f.size)})</span></span>
+        <button type="button" class="btn btn-ghost btn-sm" data-idx="${i}">Remove</button>
+      </div>`).join("");
+    fileQueue.querySelectorAll("button").forEach((b) => {
+      b.addEventListener("click", () => {
+        queuedFiles.splice(Number(b.dataset.idx), 1);
+        renderQueue();
+      });
+    });
+  }
+
+  function addFiles(list) {
+    for (const f of list) queuedFiles.push(f);
+    renderQueue();
+  }
+
+  dropzone.addEventListener("click", () => fileInput.click());
+  fileInput.addEventListener("change", () => addFiles(fileInput.files));
+  dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+  dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+  dropzone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    dropzone.classList.remove("dragover");
+    addFiles(e.dataTransfer.files);
+  });
+
+  document.getElementById("btnFillSample").addEventListener("click", () => {
+    document.getElementById("pasteLabel").value = "jordan_lee_cloud_resume.txt";
+    document.getElementById("pasteText").value =
+`Jordan Lee
+Senior Cloud & Platform Engineer
+Seattle, WA | jordan.lee@cloudexample.com | (206) 555-0194
+
+SUMMARY
+Results-driven Cloud Engineer with 7 years of experience designing secure, serverless AWS applications using Python, Boto3, Amazon EC2, Amazon DynamoDB, Amazon SNS, and AWS IAM roles.
+
+SKILLS
+AWS, Python, Flask, Boto3, Amazon EC2, Amazon DynamoDB, Amazon SNS, AWS IAM, Docker, Kubernetes, Terraform, CI/CD, Linux, CloudWatch, REST API, Git
+
+EXPERIENCE
+Senior AWS Engineer | Horizon Systems | 2021 - Present
+- Built automated resume analytics APIs on Amazon EC2 using Flask and Boto3 with least-privilege IAM instance profiles.
+- Designed DynamoDB partition/sort keys and Amazon SNS alerting workflows for high-match candidate notifications.
+- Standardized infrastructure deployments using Terraform, Docker, and GitHub Actions CI/CD.
+
+Cloud Developer | Northstar Tech | 2019 - 2021
+- Maintained microservices on Linux containers with CloudWatch observability and automated pytest pipelines.
+
+EDUCATION
+Master of Science in Computer Science, University of Washington`;
+  });
+
+  function renderResults(cands, errs = []) {
+    let html = cands.map((c) => `
+      <div class="file-queue-item" style="align-items:flex-start;gap:12px;">
+        ${scoreRingHTML(c.overall_score)}
+        <div style="flex:1;">
+          <div><strong>${esc(c.full_name)}</strong> — <span class="text-muted">${esc(c.fit_label)}</span></div>
+          <div class="cand-sub">${esc(c.email)} • ${Number(c.years_experience)} yrs • ${esc(c.education)}</div>
+          <div style="margin-top:6px;">${(c.matched_skills || []).slice(0, 5).map((s) => `<span class="skill-chip matched">${esc(s)}</span>`).join("")}</div>
+          <a href="/candidates/${esc(c.candidate_id)}" class="btn btn-secondary btn-sm mt-12">View Full Profile →</a>
+        </div>
+      </div>`).join("");
+
+    if (errs.length) {
+      html += errs.map((e) => `<div class="file-queue-item" style="border-color:#fecaca;background:#fef2f2;color:#991b1b;"><strong>${esc(e.file)}:</strong> ${esc(e.error)}</div>`).join("");
+    }
+    resultsEl.innerHTML = html || `<div class="empty-state">No results returned.</div>`;
+  }
+
+  btnSubmit.addEventListener("click", async () => {
+    const jobId = targetJob.value;
+    const source = document.getElementById("sourceInput").value;
+    const notifySns = document.getElementById("notifySnsCheck").checked;
+    if (!jobId) { toast("Please select a target job.", "error"); return; }
+
+    btnSubmit.disabled = true;
+    btnSubmit.textContent = "Parsing & Ranking…";
+    try {
+      if (activeTab === "fileTab") {
+        if (!queuedFiles.length) throw new Error("Please select at least one resume file.");
+        const fd = new FormData();
+        fd.append("job_id", jobId);
+        fd.append("source", source);
+        fd.append("notify_sns", String(notifySns));
+        queuedFiles.forEach((f) => fd.append("resumes", f));
+        const res = await api("/api/candidates/upload", { method: "POST", body: fd });
+        renderResults(res.candidates || [], res.errors || []);
+        toast(res.message, "success");
+        queuedFiles = [];
+        fileInput.value = "";
+        renderQueue();
+      } else {
+        const res = await api("/api/candidates/parse-text", {
+          method: "POST",
+          body: {
+            job_id: jobId,
+            label: document.getElementById("pasteLabel").value,
+            resume_text: document.getElementById("pasteText").value,
+            source,
+            notify_sns: notifySns,
+          },
+        });
+        renderResults([res.candidate], []);
+        toast(res.message, "success");
+      }
+    } catch (err) {
+      toast(err.message, "error");
+    } finally {
+      btnSubmit.disabled = false;
+      btnSubmit.textContent = "Parse & Rank Resume(s)";
+    }
+  });
+});
+</script>
+{% endblock %}

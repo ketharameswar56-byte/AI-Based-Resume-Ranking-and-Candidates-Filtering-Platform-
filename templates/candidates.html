@@ -1,0 +1,323 @@
+{% extends "base.html" %}
+{% block title %}Ranked Candidates{% endblock %}
+{% block page_title %}Ranked Candidates Directory{% endblock %}
+
+{% block content %}
+<div class="filter-bar">
+  <input type="search" id="filterSearch" class="form-control search-input" placeholder="Search name, title, skill, location…" />
+  <select id="filterJob" class="form-control"><option value="">All Job Roles</option></select>
+  <select id="filterStatus" class="form-control">
+    <option value="all">All Stages</option>
+    <option value="new">New</option>
+    <option value="screening">Screening</option>
+    <option value="shortlisted">Shortlisted</option>
+    <option value="interview">Interview</option>
+    <option value="offered">Offered</option>
+    <option value="rejected">Rejected</option>
+  </select>
+  <input type="text" id="filterSkill" class="form-control" placeholder="Skill (e.g. AWS,Python)" style="min-width:155px" />
+  <div class="range-wrap">
+    <span>Min Score: <strong id="minScoreVal">0%</strong></span>
+    <input type="range" id="filterMinScore" min="0" max="95" step="5" value="0" />
+  </div>
+  <select id="filterSort" class="form-control">
+    <option value="score_desc">Sort: Highest Match</option>
+    <option value="score_asc">Sort: Lowest Match</option>
+    <option value="exp_desc">Sort: Most Experience</option>
+    <option value="newest">Sort: Newest Upload</option>
+    <option value="name_asc">Sort: Name (A–Z)</option>
+  </select>
+  <button type="button" id="btnResetFilters" class="btn btn-ghost btn-sm">Reset</button>
+  <button type="button" id="btnExportCsv" class="btn btn-secondary btn-sm">Export CSV</button>
+</div>
+
+<div class="bulk-bar" id="bulkBar">
+  <div><strong id="selectedCount">0</strong> candidate(s) selected</div>
+  <div class="flex-gap">
+    <button type="button" class="btn btn-secondary btn-sm" id="btnCompare">Compare (2–3)</button>
+    <select id="bulkStatusSelect" class="form-control" style="padding:5px 9px;font-size:12.5px;width:auto;">
+      <option value="shortlisted">Move to Shortlisted</option>
+      <option value="interview">Move to Interview</option>
+      <option value="screening">Move to Screening</option>
+      <option value="offered">Move to Offered</option>
+      <option value="rejected">Move to Rejected</option>
+    </select>
+    <button type="button" class="btn btn-primary btn-sm" id="btnBulkApply">Apply Stage</button>
+    <button type="button" class="btn btn-secondary btn-sm" id="btnBulkNotify">Send SNS Digest</button>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div>
+      <h2 class="card-title">Candidate Rankings</h2>
+      <p class="card-subtitle" id="resultsMeta">Loading candidates…</p>
+    </div>
+    <a href="{{ url_for('page_upload') }}" class="btn btn-primary btn-sm">+ Upload Resumes</a>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th style="width:36px"><input type="checkbox" id="selectAllBox" aria-label="Select all" /></th>
+          <th>Candidate</th>
+          <th>Target Requisition</th>
+          <th>AI Match</th>
+          <th>Key Skills</th>
+          <th>Exp.</th>
+          <th>Stage</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="candidatesTableBody">
+        <tr><td colspan="8" class="empty-state">Loading candidates…</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Side-by-Side Comparison Modal -->
+<div class="modal-backdrop" id="compareModal">
+  <div class="modal modal-wide">
+    <div class="modal-header">
+      <h3>Candidate Side-by-Side Comparison</h3>
+      <button type="button" class="btn btn-ghost btn-sm" onclick="TalentRank.closeModal('compareModal')">✕</button>
+    </div>
+    <div class="modal-body" id="compareModalBody"></div>
+    <div class="modal-footer">
+      <button type="button" class="btn btn-secondary" onclick="TalentRank.closeModal('compareModal')">Close</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener("DOMContentLoaded", async () => {
+  const { api, esc, initials, scoreRingHTML, statusBadgeHTML, formatDate, toast, openModal } = window.TalentRank;
+  const selectedIds = new Set();
+  let debounceTimer = null;
+
+  const els = {
+    search: document.getElementById("filterSearch"),
+    job: document.getElementById("filterJob"),
+    status: document.getElementById("filterStatus"),
+    skill: document.getElementById("filterSkill"),
+    minScore: document.getElementById("filterMinScore"),
+    minScoreVal: document.getElementById("minScoreVal"),
+    sort: document.getElementById("filterSort"),
+    tbody: document.getElementById("candidatesTableBody"),
+    meta: document.getElementById("resultsMeta"),
+    bulkBar: document.getElementById("bulkBar"),
+    selectedCount: document.getElementById("selectedCount"),
+    selectAll: document.getElementById("selectAllBox"),
+  };
+
+  function getQueryParams() {
+    const p = new URLSearchParams();
+    if (els.search.value.trim()) p.set("q", els.search.value.trim());
+    if (els.job.value) p.set("job_id", els.job.value);
+    if (els.status.value && els.status.value !== "all") p.set("status", els.status.value);
+    if (els.skill.value.trim()) p.set("skill", els.skill.value.trim());
+    if (Number(els.minScore.value) > 0) p.set("min_score", els.minScore.value);
+    p.set("sort", els.sort.value);
+    return p;
+  }
+
+  function updateBulkBar() {
+    els.selectedCount.textContent = selectedIds.size;
+    els.bulkBar.classList.toggle("visible", selectedIds.size > 0);
+  }
+
+  async function loadJobsDropdown() {
+    const data = await api("/api/jobs");
+    data.jobs.forEach((j) => {
+      const opt = document.createElement("option");
+      opt.value = j.job_id;
+      opt.textContent = `${j.title} (${j.candidate_count})`;
+      els.job.appendChild(opt);
+    });
+    const urlJob = new URLSearchParams(window.location.search).get("job_id");
+    if (urlJob) els.job.value = urlJob;
+  }
+
+  async function loadCandidates() {
+    els.meta.textContent = "Filtering candidates…";
+    try {
+      const qs = getQueryParams().toString();
+      const data = await api(`/api/candidates?${qs}`);
+      els.meta.textContent = `Showing ${data.total} ranked candidate(s)`;
+      if (!data.candidates.length) {
+        els.tbody.innerHTML = `<tr><td colspan="8" class="empty-state">No candidates match your current filters.</td></tr>`;
+        return;
+      }
+      els.tbody.innerHTML = data.candidates.map((c) => {
+        const matched = (c.matched_skills || []).slice(0, 3).map((s) => `<span class="skill-chip matched">${esc(s)}</span>`).join("");
+        const missing = (c.missing_skills || []).slice(0, 2).map((s) => `<span class="skill-chip missing">− ${esc(s)}</span>`).join("");
+        const checked = selectedIds.has(c.candidate_id) ? "checked" : "";
+        return `<tr>
+          <td><input type="checkbox" class="row-check" data-id="${esc(c.candidate_id)}" ${checked} /></td>
+          <td>
+            <a href="/candidates/${esc(c.candidate_id)}" class="candidate-cell" style="text-decoration:none;color:inherit;">
+              <div class="cand-avatar">${esc(initials(c.full_name))}</div>
+              <div>
+                <span class="cand-name">${esc(c.full_name)}</span>
+                <span class="cand-sub">${esc(c.current_title || "")} • ${esc(c.location || "")}</span>
+              </div>
+            </a>
+          </td>
+          <td>
+            <div>${esc(c.job_title)}</div>
+            <div class="cand-sub">Uploaded ${formatDate(c.uploaded_at)}</div>
+          </td>
+          <td>
+            <div class="flex-gap">
+              ${scoreRingHTML(c.overall_score)}
+              <span class="cand-sub">${esc(c.fit_label || "")}</span>
+            </div>
+          </td>
+          <td style="max-width:240px">${matched}${missing || ""}</td>
+          <td><strong>${Number(c.years_experience || 0)}</strong> yrs</td>
+          <td>${statusBadgeHTML(c.status)}</td>
+          <td>
+            <div class="flex-gap">
+              <a href="/candidates/${esc(c.candidate_id)}" class="btn btn-secondary btn-sm">Review</a>
+              <button type="button" class="btn btn-ghost btn-sm btn-del" data-id="${esc(c.candidate_id)}" data-name="${esc(c.full_name)}" title="Delete">🗑</button>
+            </div>
+          </td>
+        </tr>`;
+      }).join("");
+
+      els.tbody.querySelectorAll(".row-check").forEach((cb) => {
+        cb.addEventListener("change", () => {
+          if (cb.checked) selectedIds.add(cb.dataset.id);
+          else selectedIds.delete(cb.dataset.id);
+          updateBulkBar();
+        });
+      });
+
+      els.tbody.querySelectorAll(".btn-del").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          if (!confirm(`Remove candidate "${btn.dataset.name}"?`)) return;
+          try {
+            await api(`/api/candidates/${btn.dataset.id}`, { method: "DELETE" });
+            selectedIds.delete(btn.dataset.id);
+            updateBulkBar();
+            toast("Candidate removed.", "success");
+            loadCandidates();
+          } catch (err) {
+            toast(err.message, "error");
+          }
+        });
+      });
+    } catch (err) {
+      toast(err.message, "error");
+    }
+  }
+
+  function scheduleReload() {
+    clearTimeout(debounceTimer);
+    debounceTimer = setTimeout(loadCandidates, 200);
+  }
+
+  [els.search, els.skill].forEach((el) => el.addEventListener("input", scheduleReload));
+  [els.job, els.status, els.sort].forEach((el) => el.addEventListener("change", loadCandidates));
+  els.minScore.addEventListener("input", () => {
+    els.minScoreVal.textContent = `${els.minScore.value}%`;
+    scheduleReload();
+  });
+
+  els.selectAll.addEventListener("change", () => {
+    els.tbody.querySelectorAll(".row-check").forEach((cb) => {
+      cb.checked = els.selectAll.checked;
+      if (cb.checked) selectedIds.add(cb.dataset.id);
+      else selectedIds.delete(cb.dataset.id);
+    });
+    updateBulkBar();
+  });
+
+  document.getElementById("btnResetFilters").addEventListener("click", () => {
+    els.search.value = "";
+    els.job.value = "";
+    els.status.value = "all";
+    els.skill.value = "";
+    els.minScore.value = "0";
+    els.minScoreVal.textContent = "0%";
+    els.sort.value = "score_desc";
+    loadCandidates();
+  });
+
+  document.getElementById("btnExportCsv").addEventListener("click", () => {
+    window.location.href = `/api/candidates/export?${getQueryParams().toString()}`;
+  });
+
+  document.getElementById("btnBulkApply").addEventListener("click", async () => {
+    const status = document.getElementById("bulkStatusSelect").value;
+    try {
+      const res = await api("/api/candidates/bulk", {
+        method: "POST",
+        body: { candidate_ids: Array.from(selectedIds), action: "status", status },
+      });
+      toast(res.message, "success");
+      selectedIds.clear();
+      els.selectAll.checked = false;
+      updateBulkBar();
+      loadCandidates();
+    } catch (err) {
+      toast(err.message, "error");
+    }
+  });
+
+  document.getElementById("btnBulkNotify").addEventListener("click", async () => {
+    try {
+      const res = await api("/api/candidates/bulk", {
+        method: "POST",
+        body: { candidate_ids: Array.from(selectedIds), action: "notify" },
+      });
+      toast(res.message, "success");
+    } catch (err) {
+      toast(err.message, "error");
+    }
+  });
+
+  document.getElementById("btnCompare").addEventListener("click", async () => {
+    try {
+      const res = await api("/api/candidates/compare", {
+        method: "POST",
+        body: { candidate_ids: Array.from(selectedIds) },
+      });
+      const body = document.getElementById("compareModalBody");
+      body.innerHTML = `<div class="compare-grid">` + res.candidates.map((c) => `
+        <div class="compare-col">
+          <div class="flex-between mb-16">
+            <div>
+              <strong>${esc(c.full_name)}</strong>
+              <div class="cand-sub">${esc(c.current_title)}</div>
+            </div>
+            ${scoreRingHTML(c.overall_score)}
+          </div>
+          <p class="cand-sub"><strong>Role:</strong> ${esc(c.job_title)}</p>
+          <p class="cand-sub"><strong>Experience:</strong> ${Number(c.years_experience)} yrs</p>
+          <p class="cand-sub"><strong>Education:</strong> ${esc(c.education)}</p>
+          <p class="cand-sub"><strong>Stage:</strong> ${statusBadgeHTML(c.status)}</p>
+          <div class="mt-12">
+            <div class="form-label">Matched Required (${(c.matched_skills || []).length})</div>
+            ${(c.matched_skills || []).map((s) => `<span class="skill-chip matched">${esc(s)}</span>`).join("") || "—"}
+          </div>
+          <div class="mt-12">
+            <div class="form-label">Missing Required (${(c.missing_skills || []).length})</div>
+            ${(c.missing_skills || []).map((s) => `<span class="skill-chip missing">${esc(s)}</span>`).join("") || "<span class='cand-sub'>None</span>"}
+          </div>
+          <a href="/candidates/${esc(c.candidate_id)}" class="btn btn-secondary btn-sm mt-16" style="width:100%">Open Full Profile</a>
+        </div>`).join("") + `</div>`;
+      openModal("compareModal");
+    } catch (err) {
+      toast(err.message, "error");
+    }
+  });
+
+  await loadJobsDropdown();
+  await loadCandidates();
+});
+</script>
+{% endblock %}
